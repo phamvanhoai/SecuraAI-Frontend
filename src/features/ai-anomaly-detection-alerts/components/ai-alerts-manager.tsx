@@ -141,9 +141,9 @@ export function AiAlertsManager() {
   function runManualDetectionBatch() {
     manualDetectionDialogRef.current?.close();
     void runDetection
-      .mutateAsync({ lookbackHours: 24, maxEvents: 100 })
+      .mutateAsync({ maxEvents: 100 })
       .then((result) => {
-        const summary = `${result.eventsEvaluated} events evaluated; ${result.alertsCreated} alerts created; ${result.alertsGrouped} matches grouped into existing alerts.${result.insufficientBaseline ? ` ${result.insufficientBaseline} events lacked sufficient baseline.` : ""}`;
+        const summary = `${result.eventsEvaluated} events evaluated; ${result.alertsCreated} alerts created; ${result.alertsGrouped} matches grouped into existing alerts.`;
         if (result.hasMore) {
           toast.warning(
             "Manual detection batch completed",
@@ -802,7 +802,7 @@ export function AiAlertsManager() {
         <div className="space-y-4">
           <Alert className="border-info/25 bg-info-soft text-foreground">
             This run processes up to 100 of the oldest pending security events
-            from the last 24 hours.
+            regardless of when they occurred.
           </Alert>
           <div className="text-muted space-y-2 text-sm leading-6">
             <p>
