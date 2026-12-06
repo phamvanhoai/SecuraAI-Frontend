@@ -590,8 +590,9 @@ export function ApiKeysTab({ integrationId }: { integrationId?: string | undefin
 
                         <td className="text-muted px-4 py-3 text-[11px]">
                           {key.expiresAt
-                            ? new Date(key.expiresAt).toLocaleString("en-US", {
-                                month: "short",
+                            ? new Date(key.expiresAt).toLocaleString("en-GB", {
+                              timeZone: "Asia/Ho_Chi_Minh",
+                                month: "2-digit",
                                 day: "numeric",
                                 year: "numeric",
                                 hour: "2-digit",
@@ -601,8 +602,9 @@ export function ApiKeysTab({ integrationId }: { integrationId?: string | undefin
                         </td>
 
                         <td className="text-muted px-4 py-3 text-[11px]">
-                          {new Date(key.createdAt).toLocaleDateString("en-US", {
-                            month: "short",
+                          {new Date(key.createdAt).toLocaleDateString("en-GB", {
+                            timeZone: "Asia/Ho_Chi_Minh",
+                            month: "2-digit",
                             day: "numeric",
                             year: "numeric",
                           })}

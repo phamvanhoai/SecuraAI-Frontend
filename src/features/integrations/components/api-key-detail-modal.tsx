@@ -307,8 +307,9 @@ export function ApiKeyDetailModal({
                   <div className="flex justify-between">
                     <span className="text-muted">Created At:</span>
                     <span className="font-medium text-foreground">
-                      {new Date(keyData.createdAt).toLocaleString("en-US", {
-                        month: "short",
+                      {new Date(keyData.createdAt).toLocaleString("en-GB", {
+                        timeZone: "Asia/Ho_Chi_Minh",
+                        month: "2-digit",
                         day: "numeric",
                         year: "numeric",
                         hour: "2-digit",
@@ -324,8 +325,9 @@ export function ApiKeyDetailModal({
                       }`}
                     >
                       {keyData.expiresAt
-                        ? new Date(keyData.expiresAt).toLocaleString("en-US", {
-                            month: "short",
+                        ? new Date(keyData.expiresAt).toLocaleString("en-GB", {
+                          timeZone: "Asia/Ho_Chi_Minh",
+                            month: "2-digit",
                             day: "numeric",
                             year: "numeric",
                             hour: "2-digit",
@@ -338,8 +340,9 @@ export function ApiKeyDetailModal({
                     <div className="flex justify-between">
                       <span className="text-muted">Rotated At:</span>
                       <span className="text-purple-600 dark:text-purple-400 font-medium">
-                        {new Date(keyData.rotatedAt).toLocaleString("en-US", {
-                          month: "short",
+                        {new Date(keyData.rotatedAt).toLocaleString("en-GB", {
+                          timeZone: "Asia/Ho_Chi_Minh",
+                          month: "2-digit",
                           day: "numeric",
                           year: "numeric",
                           hour: "2-digit",
@@ -352,8 +355,9 @@ export function ApiKeyDetailModal({
                     <div className="flex justify-between">
                       <span className="text-muted">Revoked At:</span>
                       <span className="text-rose-600 dark:text-rose-400 font-medium">
-                        {new Date(keyData.revokedAt).toLocaleString("en-US", {
-                          month: "short",
+                        {new Date(keyData.revokedAt).toLocaleString("en-GB", {
+                          timeZone: "Asia/Ho_Chi_Minh",
+                          month: "2-digit",
                           day: "numeric",
                           year: "numeric",
                           hour: "2-digit",
@@ -422,8 +426,9 @@ export function ApiKeyDetailModal({
                   </div>
                   <span className="font-medium text-foreground text-xs block">
                     {keyData.usage?.lastUsedAt || keyData.lastUsedAt
-                      ? new Date(keyData.usage?.lastUsedAt || keyData.lastUsedAt!).toLocaleString("en-US", {
-                          month: "short",
+                      ? new Date(keyData.usage?.lastUsedAt || keyData.lastUsedAt!).toLocaleString("en-GB", {
+                        timeZone: "Asia/Ho_Chi_Minh",
+                          month: "2-digit",
                           day: "numeric",
                           year: "numeric",
                           hour: "2-digit",

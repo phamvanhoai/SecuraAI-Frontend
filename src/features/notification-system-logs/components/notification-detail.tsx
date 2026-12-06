@@ -14,7 +14,7 @@ export function NotificationDetail({ id, userId, onClose }: { id: string; userId
  const finish = () => onClose(detail.data && !detail.data.readAt ? id : undefined);
  return <Dialog dialogRef={dialog} title={detail.data?.title ?? "Notification details"} onCancel={(event) => { event.preventDefault(); dialog.current?.close(); }} onClose={finish} className="max-h-[85dvh] overflow-y-auto">
  {detail.isPending ? <p role="status">Loading notification...</p> : detail.isError ? <Alert>Unable to load notification. <Button variant="secondary" onClick={() => void detail.refetch()}>Try again</Button></Alert> : <>
- <p className="text-muted text-sm">{detail.data.sender} ? {new Date(detail.data.createdAt).toLocaleString("en-GB")}</p>
+ <p className="text-muted text-sm">{detail.data.sender} ? {new Date(detail.data.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}</p>
  <p className="mt-4 whitespace-pre-wrap [overflow-wrap:anywhere]">{detail.data.message}</p>
  {detail.data.notificationId ? <NotificationImages notificationId={detail.data.notificationId} images={detail.data.images} /> : null}
  </>}

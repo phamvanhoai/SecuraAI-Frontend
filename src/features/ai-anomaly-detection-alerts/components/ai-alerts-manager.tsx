@@ -846,6 +846,7 @@ function detectedAfter(range: TimeRange): string | undefined {
 
 function formatDate(value: string): string {
   return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -874,6 +875,7 @@ function riskLevelTone(level: string) {
 
 function formatTime(value: string): string {
   return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh",
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",

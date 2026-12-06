@@ -131,7 +131,7 @@ export function TestConnectionDialog({
             <span className="text-muted">Last Connected:</span>
             <span>
               {integration.lastConnectedAt
-                ? new Date(integration.lastConnectedAt).toLocaleString("en-US")
+                ? new Date(integration.lastConnectedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })
                 : "Never connected"}
             </span>
           </div>
@@ -168,7 +168,7 @@ export function TestConnectionDialog({
                   </span>
                   <span className="text-muted">
                     Tested at:{" "}
-                    {new Date(lastResult.checkedAt).toLocaleTimeString("en-US")}
+                    {new Date(lastResult.checkedAt).toLocaleTimeString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                   </span>
                 </div>
               </div>

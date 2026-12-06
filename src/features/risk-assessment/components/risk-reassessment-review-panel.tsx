@@ -41,8 +41,8 @@ import { RiskReassessmentRequestDetailDialog } from "./risk-reassessment-request
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Ho_Chi_Minh",
-    dateStyle: "short",
-    timeStyle: "short",
+    day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hour12: false,
   }).format(new Date(value));
 
 export function RiskReassessmentReviewPanel({ enabled }: { enabled: boolean }) {

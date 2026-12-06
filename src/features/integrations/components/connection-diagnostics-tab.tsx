@@ -160,10 +160,11 @@ export function ConnectionDiagnosticsTab({
             <span className="text-muted text-[11px]">Last Connected</span>
             <div className="text-foreground mt-0.5 text-xs font-medium truncate">
               {integration.lastConnectedAt
-                ? new Date(integration.lastConnectedAt).toLocaleString("en-US", {
+                ? new Date(integration.lastConnectedAt).toLocaleString("en-GB", {
+                  timeZone: "Asia/Ho_Chi_Minh",
                     hour: "2-digit",
                     minute: "2-digit",
-                    month: "short",
+                    month: "2-digit",
                     day: "numeric",
                     year: "numeric",
                   })
@@ -251,7 +252,7 @@ export function ConnectionDiagnosticsTab({
                         : "Connection Error (Failed)"}
                     </span>
                     <span className="font-mono text-[11px] opacity-80">
-                      {lastProbeResult.testedAt.toLocaleTimeString("en-US")}
+                      {lastProbeResult.testedAt.toLocaleTimeString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                     </span>
                   </div>
                   <p className="mt-1">{lastProbeResult.message}</p>
@@ -330,10 +331,11 @@ export function ConnectionDiagnosticsTab({
                       <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted">
                         <Clock className="size-3" />
                         <span>
-                          {new Date(log.createdAt).toLocaleString("en-US", {
+                          {new Date(log.createdAt).toLocaleString("en-GB", {
+                            timeZone: "Asia/Ho_Chi_Minh",
                             hour: "2-digit",
                             minute: "2-digit",
-                            month: "short",
+                            month: "2-digit",
                             day: "numeric",
                             year: "numeric",
                           })}

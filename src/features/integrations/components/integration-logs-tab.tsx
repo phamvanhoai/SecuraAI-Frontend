@@ -81,7 +81,7 @@ export function IntegrationLogsTab({
                     <div className="space-y-0.5">
                       <p className="text-foreground font-medium">{log.message}</p>
                       <p className="text-muted text-[11px]">
-                        {new Date(log.createdAt).toLocaleString("en-US")}
+                        {new Date(log.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                       </p>
                     </div>
                   </div>

@@ -80,7 +80,8 @@ const initialRejectedQuery: RejectedPolicyQuery = {
 };
 
 function formatDate(value: string): string {
-  return new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" }).format(
     new Date(value),
   );
 }

@@ -77,8 +77,9 @@ export function RevokeStatusBadge({
   const formatDateTime = (isoString?: string | null) => {
     if (!isoString) return "";
     try {
-      return new Intl.DateTimeFormat("en-US", {
-        month: "short",
+      return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        month: "2-digit",
         day: "2-digit",
         year: "numeric",
         hour: "2-digit",

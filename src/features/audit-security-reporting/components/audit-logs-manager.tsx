@@ -86,7 +86,7 @@ function formatRelativeTime(isoString: string): string {
     if (diffHours < 24) return `${diffHours}h ago`;
     const diffDays = Math.floor(diffHours / 24);
     if (diffDays < 30) return `${diffDays}d ago`;
-    return new Date(isoString).toLocaleDateString("en-US");
+    return new Date(isoString).toLocaleDateString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" });
   } catch {
     return isoString;
   }
@@ -94,9 +94,10 @@ function formatRelativeTime(isoString: string): string {
 
 function formatExactTime(isoString: string): string {
   try {
-    return new Intl.DateTimeFormat("en-US", {
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Ho_Chi_Minh",
       year: "numeric",
-      month: "short",
+      month: "2-digit",
       day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
