@@ -28,7 +28,7 @@ import {
 
 const date = (value: string | null) =>
   value
-    ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short" }).format(
+    ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" }).format(
         new Date(value),
       )
     : "Not set";
@@ -230,8 +230,8 @@ function AssetDetailContent({
                       ·{" "}
                       {new Intl.DateTimeFormat("en-GB", {
                         timeZone: "Asia/Ho_Chi_Minh",
-                        dateStyle: "short",
-                        timeStyle: "short",
+                        day: "2-digit", month: "2-digit", year: "numeric",
+                        hour: "2-digit", minute: "2-digit", hour12: false,
                       }).format(new Date(asset.classification.assessedAt))}
                     </span>
                   </div>
@@ -413,8 +413,8 @@ function AssetDetailContent({
                           asset.archivedAt
                             ? new Intl.DateTimeFormat("en-GB", {
                                 timeZone: "Asia/Ho_Chi_Minh",
-                                dateStyle: "short",
-                                timeStyle: "short",
+                                day: "2-digit", month: "2-digit", year: "numeric",
+                                hour: "2-digit", minute: "2-digit", hour12: false,
                               }).format(new Date(asset.archivedAt))
                             : "Not recorded"
                         }

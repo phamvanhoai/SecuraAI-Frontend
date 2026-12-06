@@ -69,7 +69,7 @@ function formatIntervalLabel(intervalMs: number): string {
 function formatTimestamp(isoString: string): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return isoString;
-  return date.toLocaleString();
+  return date.toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" });
 }
 
 function readSummaryNumber(

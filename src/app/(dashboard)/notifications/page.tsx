@@ -238,7 +238,7 @@ function NotificationInbox() {
                       </div>
                       <p className="text-muted mt-1 text-xs">
                         {item.sender} ·{" "}
-                        {new Date(item.createdAt).toLocaleString("en-GB")}
+                        {new Date(item.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
@@ -305,7 +305,7 @@ function NotificationHistory() {
             {item.title}
           </strong>
           <span className="text-muted mt-1 block text-xs whitespace-nowrap">
-            {new Date(item.createdAt).toLocaleString("en-GB")}
+            {new Date(item.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
           </span>
         </div>
       ),

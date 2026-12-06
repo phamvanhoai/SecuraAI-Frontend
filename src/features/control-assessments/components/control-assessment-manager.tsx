@@ -743,9 +743,9 @@ export function ControlAssessmentManager() {
                           <p className="font-semibold">{assessmentLabel}</p>
                           <p className="text-muted text-sm">
                             {new Intl.DateTimeFormat("en-GB", {
-                              timeZone: "Asia/Bangkok",
-                              dateStyle: "medium",
-                              timeStyle: "short",
+                              timeZone: "Asia/Ho_Chi_Minh",
+                              day: "2-digit", month: "2-digit", year: "numeric",
+                              hour: "2-digit", minute: "2-digit", hour12: false,
                             }).format(new Date(assessment.assessedAt))}{" "}
                             (UTC+7)
                           </p>
@@ -773,8 +773,8 @@ export function ControlAssessmentManager() {
                         <h4 className="text-sm font-medium">Evidence used</h4>
                         {assessment.evidenceBasis?.length ? assessment.evidenceBasis.map(item => <div key={item.id} className="rounded border border-border p-2 text-sm">
                           <p className="font-medium">{item.name}</p><p>{item.source}</p>
-                          <p className="text-muted text-xs">Collected: {new Date(item.collectedAt).toLocaleString("en-GB")}</p>
-                          <p className="text-muted text-xs">Valid until: {item.validUntil ? new Date(item.validUntil).toLocaleString("en-GB") : "No expiry recorded"}</p>
+                          <p className="text-muted text-xs">Collected: {new Date(item.collectedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}</p>
+                          <p className="text-muted text-xs">Valid until: {item.validUntil ? new Date(item.validUntil).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" }) : "No expiry recorded"}</p>
                         </div>) : <p className="text-muted text-sm">Evidence snapshot was not recorded for this historical assessment.</p>}
                       </section>
                     </article>

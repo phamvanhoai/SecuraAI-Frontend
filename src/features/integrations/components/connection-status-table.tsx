@@ -178,10 +178,11 @@ export function ConnectionStatusTable({
                       <Clock className="size-3.5 shrink-0" />
                       <span>
                         {item.lastConnectedAt
-                          ? new Date(item.lastConnectedAt).toLocaleString("en-US", {
+                          ? new Date(item.lastConnectedAt).toLocaleString("en-GB", {
+                            timeZone: "Asia/Ho_Chi_Minh",
                               hour: "2-digit",
                               minute: "2-digit",
-                              month: "short",
+                              month: "2-digit",
                               day: "numeric",
                               year: "numeric",
                             })

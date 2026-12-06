@@ -417,7 +417,7 @@ export function RecordEradicationActionDialog({
                         </span>
                         <span aria-hidden="true">·</span>
                         <time dateTime={action.performedAt}>
-                          {new Date(action.performedAt).toLocaleString()}
+                          {new Date(action.performedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                         </time>
                       </p>
                     </li>

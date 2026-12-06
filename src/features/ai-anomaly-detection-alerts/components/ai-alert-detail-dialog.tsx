@@ -1240,6 +1240,7 @@ export function formatScore(score: number): string {
 
 function formatDate(value: string): string {
   return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -1253,6 +1254,7 @@ function formatPreciseDate(value: string): string {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "Time not recorded";
   return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",

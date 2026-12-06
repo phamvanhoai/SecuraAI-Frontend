@@ -27,7 +27,7 @@ export function PolicyRevisionNotice({
       </p>
       <p className="text-foreground text-xs [overflow-wrap:anywhere]">
         Requested by {request.requestedBy.name} ·{" "}
-        {new Date(request.requestedAt).toLocaleString()}
+        {new Date(request.requestedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
       </p>
       <p className="text-foreground text-xs">
         Revise the draft to address this feedback, then submit it for review

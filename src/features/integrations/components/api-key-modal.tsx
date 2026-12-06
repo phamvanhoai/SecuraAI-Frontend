@@ -731,7 +731,7 @@ export function ApiKeyModal({
           </div>
           <p className="text-muted text-[11px]">
             {expiresAt
-              ? `Key will automatically expire on ${new Date(expiresAt).toLocaleString()}.`
+              ? `Key will automatically expire on ${new Date(expiresAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}.`
               : mode === "rotate"
                 ? apiKey?.status === "EXPIRED"
                   ? "This key has expired. Choose a preset or enter a new future expiration date to reactivate it via rotation."

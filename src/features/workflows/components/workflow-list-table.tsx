@@ -264,8 +264,9 @@ export function WorkflowListTable({
                       <span className="text-muted mt-0.5 flex items-center gap-1">
                         <Calendar className="size-3 text-muted" />
                         {new Date(workflow.updatedAt).toLocaleDateString("vi-VN", {
+                          timeZone: "Asia/Ho_Chi_Minh",
                           year: "numeric",
-                          month: "short",
+                          month: "2-digit",
                           day: "numeric",
                         })}
                       </span>

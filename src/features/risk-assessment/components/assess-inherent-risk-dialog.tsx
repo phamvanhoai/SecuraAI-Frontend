@@ -397,8 +397,8 @@ export function AssessInherentRiskDialog({
                           <p className="text-muted text-xs mt-0.5">
                             {new Intl.DateTimeFormat("en-GB", {
                               timeZone: "Asia/Ho_Chi_Minh",
-                              dateStyle: "short",
-                              timeStyle: "short",
+                              day: "2-digit", month: "2-digit", year: "numeric",
+                              hour: "2-digit", minute: "2-digit", hour12: false,
                             }).format(new Date(assessment.assessedAt))}{" "}
                             (UTC+7)
                           </p>

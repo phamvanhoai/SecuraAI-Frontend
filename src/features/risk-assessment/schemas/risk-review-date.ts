@@ -1,6 +1,6 @@
 /** Risk review dates are calendar dates in the application's UTC+7 timezone. */
 export function riskToday(now = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Ho_Chi_Minh",
     year: "numeric",
     month: "2-digit",

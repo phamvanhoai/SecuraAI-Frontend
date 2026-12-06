@@ -72,7 +72,7 @@ export function RelatedIncidentReview({
             <p className="text-muted">
               Detected:{" "}
               <time dateTime={item.detectedAt}>
-                {new Date(item.detectedAt).toLocaleString()}
+                {new Date(item.detectedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
               </time>
             </p>
             <p className="text-muted">{item.reason}</p>

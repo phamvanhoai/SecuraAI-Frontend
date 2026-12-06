@@ -121,7 +121,7 @@ export function SyncJobsTab({
                     <span className="flex items-center gap-1">
                       <Clock className="size-3" />
                       {job.startedAt
-                        ? new Date(job.startedAt).toLocaleString("en-US")
+                        ? new Date(job.startedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })
                         : "—"}
                     </span>
                     {durationMs !== null ? (

@@ -56,7 +56,7 @@ export function IncidentPhaseHistory({ incidentId }: { incidentId: string }) {
                   <p className="text-muted mt-2 text-xs">
                     {item.actor?.name ?? "Unavailable user"} ·{" "}
                     <time dateTime={item.occurredAt}>
-                      {new Date(item.occurredAt).toLocaleString()}
+                      {new Date(item.occurredAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                     </time>
                   </p>
                 </li>
