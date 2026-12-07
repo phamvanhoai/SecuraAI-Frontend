@@ -70,9 +70,11 @@ type Tab = "record" | "history";
 
 export function RecordControlWeaknessDialog({
   incident,
+  canManage = true,
   onClose,
 }: {
   incident: Incident | undefined;
+  canManage?: boolean;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -101,22 +103,22 @@ export function RecordControlWeaknessDialog({
   ];
 
   const visibleTabs =
-    incident?.status === "closed"
+    incident?.status === "closed" || !canManage
       ? tabs.filter((t) => t.id === "history")
       : tabs;
 
   useEffect(() => {
     if (incident) {
-      setTab(incident.status === "closed" ? "history" : "record");
+      setTab(incident.status === "closed" || !canManage ? "history" : "record");
       form.reset({ controlId: "", severity: "medium", description: "" });
       ref.current?.showModal();
     } else {
       ref.current?.close();
     }
-  }, [form, incident]);
+  }, [canManage, form, incident]);
 
   const submit = async (values: RecordControlWeaknessForm) => {
-    if (!incident) return;
+    if (!incident || !canManage) return;
     try {
       const finding = await mutation.mutateAsync({ id: incident.id, values });
       toast.success(
@@ -142,7 +144,7 @@ export function RecordControlWeaknessDialog({
   return (
     <Dialog
       dialogRef={ref}
-      title="Record control weakness"
+      title={canManage ? "Record control weakness" : "Control weakness history"}
       className="max-h-[calc(100dvh-2rem)] w-[min(52rem,calc(100%-2rem))] overflow-y-auto"
       onClose={close}
     >

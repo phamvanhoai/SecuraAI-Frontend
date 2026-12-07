@@ -33,9 +33,11 @@ import {
 
 export function RecordContainmentActionDialog({
   incident,
+  canManage = true,
   onClose,
 }: {
   incident: Incident | undefined;
+  canManage?: boolean;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -59,17 +61,21 @@ export function RecordContainmentActionDialog({
       resetMutation();
       setPage(1);
       setTab(
-        canRecordIncidentAction(incident.status, "containment")
+        canManage && canRecordIncidentAction(incident.status, "containment")
           ? "record"
           : "history",
       );
       dialog.showModal();
     }
     if (!incident && dialog.open) dialog.close();
-  }, [incident, resetForm, resetMutation]);
+  }, [incident, canManage, resetForm, resetMutation]);
 
   const submit = async (values: ContainmentForm) => {
-    if (!incident || !canRecordIncidentAction(incident.status, "containment"))
+    if (
+      !incident ||
+      !canManage ||
+      !canRecordIncidentAction(incident.status, "containment")
+    )
       return;
     try {
       await mutation.mutateAsync({ id: incident.id, values });
@@ -86,7 +92,7 @@ export function RecordContainmentActionDialog({
   };
 
   const canRecord = incident
-    ? canRecordIncidentAction(incident.status, "containment")
+    ? canManage && canRecordIncidentAction(incident.status, "containment")
     : false;
 
   return (
@@ -101,8 +107,14 @@ export function RecordContainmentActionDialog({
     >
       {incident ? (
         <div className="space-y-5">
+          {!canManage && incident.status !== "closed" ? (
+            <Alert className="border-warning/25 bg-warning-soft text-warning">
+              Only the assigned incident handler can record containment actions.
+              Existing history remains available to review.
+            </Alert>
+          ) : null}
           {/* Phase-not-started warning */}
-          {!canRecord && incident.status !== "closed" ? (
+          {canManage && !canRecord && incident.status !== "closed" ? (
             <Alert className="border-warning/25 bg-warning-soft text-warning">
               Containment has not started. Use Actions → Update handling phase
               before recording containment actions.
