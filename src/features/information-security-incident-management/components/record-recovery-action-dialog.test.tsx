@@ -124,6 +124,22 @@ it("records work without offering a phase completion shortcut", async () => {
     expect.stringContaining("handling phase is unchanged"),
   );
 });
+it("opens an active incident as history-only for a non-handler", () => {
+  render(
+    <RecordRecoveryActionDialog
+      incident={incident}
+      canManage={false}
+      onClose={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("tab", { name: "Record action" })).toBeDisabled();
+  expect(screen.getByRole("tab", { name: "History" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  expect(screen.getByLabelText("Recovery action")).not.toBeVisible();
+  expect(screen.getByText(/Only the assigned incident handler/)).toBeVisible();
+});
 it("keeps future-phase recording disabled and opens history", () => {
   render(
     <RecordRecoveryActionDialog

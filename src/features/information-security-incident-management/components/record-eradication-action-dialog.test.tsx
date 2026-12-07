@@ -118,6 +118,22 @@ it("opens closed incidents read-only and offers retry", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(mocks.refetch).toHaveBeenCalled();
 });
+it("opens an active incident as history-only for a non-handler", () => {
+  render(
+    <RecordEradicationActionDialog
+      incident={incident}
+      canManage={false}
+      onClose={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("tab", { name: "Record action" })).toBeDisabled();
+  expect(screen.getByRole("tab", { name: "History" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  expect(screen.getByLabelText("Eradication action")).not.toBeVisible();
+  expect(screen.getByText(/Only the assigned incident handler/)).toBeVisible();
+});
 it("shows history performer and loading state", async () => {
   mocks.query.mockReturnValue({ isPending: true });
   const view = render(

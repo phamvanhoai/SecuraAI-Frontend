@@ -33,9 +33,11 @@ import {
 
 export function RecordEradicationActionDialog({
   incident,
+  canManage = true,
   onClose,
 }: {
   incident: Incident | undefined;
+  canManage?: boolean;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -59,17 +61,21 @@ export function RecordEradicationActionDialog({
       resetMutation();
       setPage(1);
       setTab(
-        canRecordIncidentAction(incident.status, "eradication")
+        canManage && canRecordIncidentAction(incident.status, "eradication")
           ? "record"
           : "history",
       );
       dialog.showModal();
     }
     if (!incident && dialog.open) dialog.close();
-  }, [incident, resetForm, resetMutation]);
+  }, [incident, canManage, resetForm, resetMutation]);
 
   const submit = async (values: EradicationForm) => {
-    if (!incident || !canRecordIncidentAction(incident.status, "eradication"))
+    if (
+      !incident ||
+      !canManage ||
+      !canRecordIncidentAction(incident.status, "eradication")
+    )
       return;
     try {
       await mutation.mutateAsync({ id: incident.id, values });
@@ -86,7 +92,7 @@ export function RecordEradicationActionDialog({
   };
 
   const canRecord = incident
-    ? canRecordIncidentAction(incident.status, "eradication")
+    ? canManage && canRecordIncidentAction(incident.status, "eradication")
     : false;
 
   return (
@@ -101,8 +107,14 @@ export function RecordEradicationActionDialog({
     >
       {incident ? (
         <div className="space-y-5">
+          {!canManage && incident.status !== "closed" ? (
+            <Alert className="border-warning/25 bg-warning-soft text-warning">
+              Only the assigned incident handler can record eradication actions.
+              Existing history remains available to review.
+            </Alert>
+          ) : null}
           {/* Phase-not-started warning */}
-          {!canRecord && incident.status !== "closed" ? (
+          {canManage && !canRecord && incident.status !== "closed" ? (
             <Alert className="border-warning/25 bg-warning-soft text-warning">
               Eradication has not started. Use Actions → Update handling phase
               before recording eradication actions.
