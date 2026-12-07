@@ -358,18 +358,19 @@ function AssignmentForm({
                       )}
                     >
                       <input
-                        type="checkbox"
+                        type="radio"
+                        name="business-responsibility"
                         className="mt-0.5 size-4 accent-brand"
                         checked={isChecked}
                         disabled={isLocked}
                         onChange={() =>
-                          setDraft({
-                            role,
-                            codes: codes.includes(item.code)
-                              ? []
-                              : [item.code],
-                          })
+                          setDraft({ role, codes: [item.code] })
                         }
+                        onClick={() => {
+                          // A radio cannot be unchecked natively; clicking the
+                          // selected option again clears the responsibility.
+                          if (isChecked) setDraft({ role, codes: [] });
+                        }}
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium">

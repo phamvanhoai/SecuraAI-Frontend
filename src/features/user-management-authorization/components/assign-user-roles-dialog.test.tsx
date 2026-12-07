@@ -89,7 +89,7 @@ describe("Employee responsibilities", () => {
     mocks.mutateAsync.mockResolvedValue({ changed: true });
     const user = userEvent.setup();
     render(<AssignUserRolesDialog userId="00000000-0000-4000-8000-000000000010" onClose={vi.fn()} />);
-    const checkbox = screen.getByRole("checkbox", { name: /Authorized Approver/ });
+    const checkbox = screen.getByRole("radio", { name: /Authorized Approver/ });
     await user.click(checkbox);
     expect(checkbox).toBeChecked();
     await user.click(checkbox);
@@ -106,9 +106,9 @@ describe("Employee responsibilities", () => {
         onClose={vi.fn()}
       />,
     );
-    await user.click(screen.getByRole("checkbox", { name: /Risk Owner/ }));
-    await user.click(screen.getByRole("checkbox", { name: /Asset Owner/ }));
-    await user.click(screen.getByRole("checkbox", { name: /Authorized Approver/ }));
+    await user.click(screen.getByRole("radio", { name: /Risk Owner/ }));
+    await user.click(screen.getByRole("radio", { name: /Asset Owner/ }));
+    await user.click(screen.getByRole("radio", { name: /Authorized Approver/ }));
     await user.click(screen.getByRole("button", { name: "Save assignment" }));
     await waitFor(() =>
       expect(mocks.mutateAsync).toHaveBeenCalledWith({
@@ -133,8 +133,8 @@ describe("Employee responsibilities", () => {
         onClose={vi.fn()}
       />,
     );
-    expect(screen.getByRole("checkbox", { name: /Risk Owner/ })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: /Asset Owner/ })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: /Risk Owner/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /Asset Owner/ })).toBeDisabled();
     expect(screen.getByLabelText("Assigned role")).toBeDisabled();
   });
   it("clears responsibilities when selecting another system role", async () => {
@@ -146,10 +146,10 @@ describe("Employee responsibilities", () => {
         onClose={vi.fn()}
       />,
     );
-    await user.click(screen.getByRole("checkbox", { name: /Control Owner/ }));
+    await user.click(screen.getByRole("radio", { name: /Control Owner/ }));
     await user.selectOptions(screen.getByLabelText("Assigned role"), "EXECUTIVE");
     expect(screen.queryByText("Business responsibility")).not.toBeInTheDocument();
-    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Save assignment" }));
     expect(mocks.mutateAsync).toHaveBeenCalledWith(
       expect.objectContaining({ payload: { role: "EXECUTIVE", scopes: [] } }),
