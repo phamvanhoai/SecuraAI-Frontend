@@ -39,7 +39,7 @@ export function AssignmentHistory({ incidentId }: { incidentId: string }) {
               <p className="text-muted mt-1 text-sm [overflow-wrap:anywhere]">
                 {entry.assignedBy?.name ?? "Unknown user"} ·{" "}
                 <time dateTime={entry.assignedAt}>
-                  {new Date(entry.assignedAt).toLocaleString()}
+                  {new Date(entry.assignedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                 </time>
               </p>
               <p className="mt-2 text-sm leading-6 [overflow-wrap:anywhere] whitespace-pre-wrap">

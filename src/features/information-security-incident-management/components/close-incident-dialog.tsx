@@ -119,7 +119,7 @@ export function CloseIncidentDialog({
                   <dt className="text-muted">Closed at</dt>
                   <dd>
                     {data.closedAt
-                      ? new Date(data.closedAt).toLocaleString()
+                      ? new Date(data.closedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })
                       : "Not recorded"}
                   </dd>
                 </div>

@@ -128,14 +128,14 @@ export function IntegrationCard({
               <Activity className="size-3.5" />
               <span>
                 {integration.lastConnectedAt
-                  ? `Connected: ${new Date(integration.lastConnectedAt).toLocaleDateString("en-US")}`
+                  ? `Connected: ${new Date(integration.lastConnectedAt).toLocaleDateString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}`
                   : "Never connected"}
               </span>
             </div>
             <div className="flex items-center gap-1.5 justify-end">
               <Clock className="size-3.5" />
               <span>
-                Created: {new Date(integration.createdAt).toLocaleDateString("en-US")}
+                Created: {new Date(integration.createdAt).toLocaleDateString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
               </span>
             </div>
           </div>

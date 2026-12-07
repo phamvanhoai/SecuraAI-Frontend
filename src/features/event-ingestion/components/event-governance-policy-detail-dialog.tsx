@@ -89,9 +89,10 @@ export function EventGovernancePolicyDetailDialog({
   const formatDateTime = (isoString?: string | null) => {
     if (!isoString) return "—";
     try {
-      return new Date(isoString).toLocaleString("en-US", {
+      return new Date(isoString).toLocaleString("en-GB", {
+        timeZone: "Asia/Ho_Chi_Minh",
         year: "numeric",
-        month: "short",
+        month: "2-digit",
         day: "2-digit",
         hour: "2-digit",
         minute: "2-digit",

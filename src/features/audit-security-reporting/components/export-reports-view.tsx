@@ -124,8 +124,9 @@ function formatPeriodText(period?: string): string {
       try {
         const parsed = new Date(d);
         if (isNaN(parsed.getTime())) return d;
-        return new Intl.DateTimeFormat("en-US", {
-          month: "short",
+        return new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Ho_Chi_Minh",
+          month: "2-digit",
           day: "numeric",
           year: "numeric",
         }).format(parsed);
@@ -140,8 +141,9 @@ function formatPeriodText(period?: string): string {
 
 function formatExactTime(isoString: string): string {
   try {
-    return new Intl.DateTimeFormat("en-US", {
-      month: "short",
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      month: "2-digit",
       day: "2-digit",
       year: "numeric",
       hour: "2-digit",

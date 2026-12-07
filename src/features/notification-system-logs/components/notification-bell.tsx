@@ -86,7 +86,7 @@ export function NotificationBell({ userId }: { userId: string | undefined }) {
                       </span>
                       <span className="text-muted mt-2 block text-xs">
                         {item.sender} ·{" "}
-                        {new Date(item.createdAt).toLocaleString("en-GB")}
+                        {new Date(item.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                       </span>
                     </span>
                     {!item.readAt ? (

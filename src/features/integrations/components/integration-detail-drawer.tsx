@@ -223,7 +223,7 @@ function IntegrationOverviewTab({
           <span className="text-muted">Last Connected:</span>
           <span>
             {integration.lastConnectedAt
-              ? new Date(integration.lastConnectedAt).toLocaleString("en-US")
+              ? new Date(integration.lastConnectedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })
               : "Never connected"}
           </span>
         </div>
@@ -231,7 +231,7 @@ function IntegrationOverviewTab({
           <span className="text-muted">Created Date:</span>
           <span>
             {integration.createdAt
-              ? new Date(integration.createdAt).toLocaleString("en-US")
+              ? new Date(integration.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })
               : "—"}
           </span>
         </div>

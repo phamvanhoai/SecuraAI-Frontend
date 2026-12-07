@@ -204,7 +204,7 @@ export function UpdateRiskTreatmentPlanDialog({
                 <span className="font-medium">
                   {new Intl.DateTimeFormat("en-GB", {
                     timeZone: "Asia/Ho_Chi_Minh",
-                    dateStyle: "short",
+                    day: "2-digit", month: "2-digit", year: "numeric",
                   }).format(new Date(plan.targetCompletionDate))}
                 </span>
               </span>

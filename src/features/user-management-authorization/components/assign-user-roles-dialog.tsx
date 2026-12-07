@@ -313,9 +313,9 @@ function AssignmentForm({
                     Business responsibility
                   </legend>
                   <p className="text-muted mt-0.5 text-xs">
-                    Select at most one contextual responsibility for this
-                    Employee. Individual records are assigned within their
-                    respective modules.
+                    Choose one contextual responsibility or select no
+                    additional responsibility. Individual records are assigned
+                    within their respective modules.
                   </p>
                 </div>
               </div>
@@ -335,10 +335,34 @@ function AssignmentForm({
               ) : null}
 
               <div className="border-border divide-border overflow-hidden rounded-xl border divide-y">
+                <label
+                  className={cn(
+                    "flex min-h-[3rem] cursor-pointer items-start gap-3 p-3.5 transition-colors",
+                    codes.length === 0 ? "bg-brand/5" : "hover:bg-neutral-soft/50",
+                    employeeOwnsRecords && "cursor-not-allowed opacity-60",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="employee-responsibility"
+                    value=""
+                    className="mt-0.5 size-4 accent-brand"
+                    checked={codes.length === 0}
+                    disabled={employeeOwnsRecords}
+                    onChange={() => setDraft({ role, codes: [] })}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">No additional responsibility</span>
+                    <span className="text-muted block text-xs mt-0.5">Keep only the Employee system role.</span>
+                  </span>
+                  {codes.length === 0 ? (
+                    <span className="bg-brand/10 text-brand mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide">Active</span>
+                  ) : null}
+                </label>
                 {options.data.scopeCodes.map((item) => {
                   const count = role === "EMPLOYEE" ? ownedCount(item.code) : 0;
                   const isChecked =
-                    role === "EMPLOYEE" && codes.includes(item.code);
+                    role === "EMPLOYEE" && codes.length === 1 && codes[0] === item.code;
                   const isLocked =
                     count > 0 ||
                     (employeeOwnsRecords &&
@@ -358,18 +382,13 @@ function AssignmentForm({
                       )}
                     >
                       <input
-                        type="checkbox"
+                        type="radio"
+                        name="employee-responsibility"
+                        value={item.code}
                         className="mt-0.5 size-4 accent-brand"
                         checked={isChecked}
                         disabled={isLocked}
-                        onChange={() =>
-                          setDraft({
-                            role,
-                            codes: codes.includes(item.code)
-                              ? []
-                              : [item.code],
-                          })
-                        }
+                        onChange={() => setDraft({ role, codes: [item.code] })}
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium">

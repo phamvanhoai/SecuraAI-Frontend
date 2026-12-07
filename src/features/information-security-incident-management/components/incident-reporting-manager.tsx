@@ -91,7 +91,11 @@ import { CloseIncidentDialog } from "./close-incident-dialog";
 import { ClassificationHistory } from "./classification-history";
 import { AssignmentHistory } from "./assignment-history";
 import { RecordContainmentActionDialog } from "./record-containment-action-dialog";
-import { RelatedIncidentReview, relatedIncidentErrorSchema, type RelatedIncident } from "./related-incident-review";
+import {
+  RelatedIncidentReview,
+  relatedIncidentErrorSchema,
+  type RelatedIncident,
+} from "./related-incident-review";
 
 const defaults: ReportIncidentForm = {
   creationMode: "source",
@@ -130,9 +134,14 @@ const progressOptions: Record<
   recovery: ["lessons_learned"],
 };
 const formatDate = (value: string) =>
-  new Intl.DateTimeFormat("vi-VN", {
-    dateStyle: "medium",
-    timeStyle: "short",
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
   }).format(new Date(value));
 const formatWorkflowLabel = (value: string) =>
   value
@@ -224,6 +233,9 @@ export function IncidentReportingManager() {
   const canLinkRisks = isSecurityOfficer;
   const canRecordControlWeakness = isSecurityOfficer;
   const canRequestRiskReassessment = isSecurityOfficer;
+  const canHandleIncident = (incident: Incident) =>
+    isSecurityOfficer &&
+    incident.currentAssignment?.assignee.id === session.data?.id;
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
   const [classificationFilters, setClassificationFilters] = useState({
@@ -725,7 +737,7 @@ export function IncidentReportingManager() {
                   className="size-4"
                   strokeWidth={1.8}
                 />
-                {progressOptions[item.status]?.length
+                {canHandleIncident(item) && progressOptions[item.status]?.length
                   ? "Update handling phase"
                   : "View phase history"}
               </button>
@@ -775,7 +787,8 @@ export function IncidentReportingManager() {
                   className="size-4"
                   strokeWidth={1.8}
                 />
-                {!canRecordIncidentAction(item.status, "eradication")
+                {!canHandleIncident(item) ||
+                !canRecordIncidentAction(item.status, "eradication")
                   ? "View eradication history"
                   : "Record eradication action"}
               </button>
@@ -826,7 +839,8 @@ export function IncidentReportingManager() {
                   className="size-4"
                   strokeWidth={1.8}
                 />
-                {!canRecordIncidentAction(item.status, "recovery")
+                {!canHandleIncident(item) ||
+                !canRecordIncidentAction(item.status, "recovery")
                   ? "View recovery history"
                   : "Record recovery action"}
               </button>
@@ -842,12 +856,15 @@ export function IncidentReportingManager() {
                   className="size-4"
                   strokeWidth={1.8}
                 />
-                {!canRecordIncidentAction(item.status, "containment")
+                {!canHandleIncident(item) ||
+                !canRecordIncidentAction(item.status, "containment")
                   ? "View containment history"
                   : "Record containment action"}
               </button>
             ) : null}
-            {canLinkAssets && item.status !== "closed" ? (
+            {canLinkAssets &&
+            item.status !== "closed" &&
+            canHandleIncident(item) ? (
               <button
                 className="hover:bg-neutral-soft focus-visible:outline-brand flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm transition-colors focus-visible:outline-2"
                 onClick={() => setAssetLinkTarget(item)}
@@ -863,7 +880,9 @@ export function IncidentReportingManager() {
                   : "Link asset"}
               </button>
             ) : null}
-            {canLinkControls && item.status !== "closed" ? (
+            {canLinkControls &&
+            item.status !== "closed" &&
+            canHandleIncident(item) ? (
               <button
                 className="hover:bg-neutral-soft focus-visible:outline-brand flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm transition-colors focus-visible:outline-2"
                 onClick={() => setControlLinkTarget(item)}
@@ -879,7 +898,9 @@ export function IncidentReportingManager() {
                   : "Link control"}
               </button>
             ) : null}
-            {canLinkRisks && item.status !== "closed" ? (
+            {canLinkRisks &&
+            item.status !== "closed" &&
+            canHandleIncident(item) ? (
               <button
                 className="hover:bg-neutral-soft focus-visible:outline-brand flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-sm transition-colors focus-visible:outline-2"
                 onClick={() => setRiskLinkTarget(item)}
@@ -906,7 +927,7 @@ export function IncidentReportingManager() {
                   className="size-4"
                   strokeWidth={1.8}
                 />
-                {item.status === "closed"
+                {item.status === "closed" || !canHandleIncident(item)
                   ? "View control weakness history"
                   : "Record control weakness"}
               </button>
@@ -922,7 +943,7 @@ export function IncidentReportingManager() {
                   className="size-4"
                   strokeWidth={1.8}
                 />
-                {item.status === "closed"
+                {item.status === "closed" || !canHandleIncident(item)
                   ? "View risk reassessment history"
                   : "Request risk reassessment"}
               </button>
@@ -946,8 +967,13 @@ export function IncidentReportingManager() {
   if (!allowed && !canRead)
     return (
       <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" strokeWidth={1.8} />
-        <p className="text-sm text-muted">You do not have permission to access incident management.</p>
+        <AlertTriangle
+          className="text-warning mt-0.5 size-4 shrink-0"
+          strokeWidth={1.8}
+        />
+        <p className="text-muted text-sm">
+          You do not have permission to access incident management.
+        </p>
       </div>
     );
   return (
@@ -1082,8 +1108,13 @@ export function IncidentReportingManager() {
             />
           ) : displayedList.isError && !displayedItems.length ? (
             <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-              <p className="text-sm text-muted">Unable to load incident reports.</p>
+              <AlertTriangle
+                className="text-danger mt-0.5 size-4 shrink-0"
+                strokeWidth={1.8}
+              />
+              <p className="text-muted text-sm">
+                Unable to load incident reports.
+              </p>
             </div>
           ) : displayedItems.length ? (
             <DataTable
@@ -1140,267 +1171,329 @@ export function IncidentReportingManager() {
         className="max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100%-2rem))] overflow-y-auto"
         onClose={close}
       >
-        {relatedReview ? <>
-          {message ? <p role="alert" className="text-sm text-danger">{message}</p> : null}
-          <RelatedIncidentReview items={relatedReview.items} pending={mutation.isPending}
-            onView={(id) => setSelectedId(id)}
-            onBack={() => { setRelatedReview(undefined); setMessage(undefined); }}
-            onConfirm={(reason) => void submit(relatedReview.values, reason)} />
-        </> : <form className="space-y-5" noValidate onSubmit={handleSubmit((values) => submit(values))}>
-          {message ? (
-            <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-              <p className="text-sm text-danger">{message}</p>
-            </div>
-          ) : null}
-          <input type="hidden" {...register("creationMode")} />
-
-          {/* ── Creation method ─────────────────────────────────────── */}
-          <div className="space-y-3">
-            <div className="flex items-start gap-2 border-b border-border pb-2">
-              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.8} />
-              <h3 className="text-sm font-semibold">Creation method</h3>
-            </div>
-            {isSecurityOfficer ? (
-              <div
-                aria-label="Incident creation methods"
-                className="border-border bg-surface inline-flex w-full items-center gap-1 rounded-xl border p-1 shadow-xs"
-                role="tablist"
-              >
-                {(
-                  [
-                    {
-                      value: "source",
-                      label: "From confirmed source",
-                      icon: Link2,
-                    },
-                    {
-                      value: "manual",
-                      label: "Manual",
-                      icon: Plus,
-                    },
-                  ] as const
-                ).map((option) => {
-                  const Icon = option.icon;
-                  const selected = creationMode === option.value;
-                  return (
-                    <button
-                      aria-selected={selected}
-                      className={cn(
-                        "inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
-                        selected
-                          ? "bg-brand text-brand-contrast font-semibold shadow-xs"
-                          : "text-muted hover:bg-neutral-soft hover:text-foreground",
-                      )}
-                      key={option.value}
-                      onClick={() => {
-                        setValue("creationMode", option.value, {
-                          shouldValidate: true,
-                        });
-                        if (option.value === "manual") {
-                          setValue("sourceId", "", { shouldValidate: true });
-                        }
-                      }}
-                      role="tab"
-                      type="button"
-                    >
-                      <Icon aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
-                      <span>{option.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                <Info className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.8} />
-                <p className="text-xs text-muted">
-                  Submit the information you observed. The security team will review
-                  and investigate this report.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* ── Source selection ─────────────────────────────────────── */}
-          {creationMode === "source" ? (
-            <div className="space-y-3">
-              <div className="flex items-start gap-2 border-b border-border pb-2">
-                <Link2 className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.8} />
-                <h3 className="text-sm font-semibold">Confirmed source</h3>
-              </div>
-              <div className="border-border bg-neutral-soft/30 space-y-3 rounded-xl border p-4">
-                {sourceOptions.isError ? (
-                  <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-                    <p className="text-xs text-muted">
-                      Unable to load confirmed alerts and findings. Close and reopen the dialog to retry.
-                    </p>
-                  </div>
-                ) : sourceOptions.data?.items.length === 0 ? (
-                  <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" strokeWidth={1.8} />
-                    <p className="text-xs text-muted">
-                      No eligible confirmed alerts or findings are available.
-                    </p>
-                  </div>
-                ) : null}
-                <FormField
-                  id="incident-source"
-                  label="Confirmed alert or finding"
-                  error={errors.sourceId?.message}
-                >
-                  <Select
-                    id="incident-source"
-                    disabled={sourceOptions.isPending || sourceOptions.isError}
-                    {...register("sourceId", {
-                      onChange: (event) => {
-                        const source = sourceOptions.data?.items.find(
-                          (item) => item.findingId === event.target.value,
-                        );
-                        if (!source) return;
-                        setValue("title", source.title, { shouldValidate: true });
-                        setValue("description", source.description ?? "", {
-                          shouldValidate: true,
-                        });
-                        setValue("severity", source.severity, {
-                          shouldValidate: true,
-                        });
-                        setValue("occurredAt", source.detectedAt.slice(0, 16));
-                      },
-                    })}
-                  >
-                    <option value="">
-                      {sourceOptions.isPending
-                        ? "Loading eligible sources…"
-                        : "Select a source"}
-                    </option>
-                    {sourceOptions.data?.items.map((source) => (
-                      <option key={source.findingId} value={source.findingId}>
-                        {source.title} · Alert{" "}
-                        {source.alertId.slice(0, 8).toUpperCase()}
-                      </option>
-                    ))}
-                  </Select>
-                  <p className="text-muted text-xs">
-                    Only confirmed sources that are not already linked to an
-                    incident are shown.
-                  </p>
-                </FormField>
-                <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                  <Info className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.8} />
-                  <p className="text-xs text-muted">
-                    Creating the incident permanently links it to the selected
-                    security finding for audit traceability.
-                  </p>
-                </div>
-              </div>
-            </div>
-          ) : isSecurityOfficer ? (
-            <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" strokeWidth={1.8} />
-              <p className="text-xs text-muted">
-                Create manually only when no confirmed alert or finding exists.
-                The incident will have no originating-source link.
+        {relatedReview ? (
+          <>
+            {message ? (
+              <p role="alert" className="text-danger text-sm">
+                {message}
               </p>
-            </div>
-          ) : null}
-
-          {/* ── Incident details ─────────────────────────────────────── */}
-          <div className="space-y-3">
-            <div className="flex items-start gap-2 border-b border-border pb-2">
-              <FileText className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.8} />
-              <h3 className="text-sm font-semibold">Incident details</h3>
-            </div>
-            <div className="border-border bg-neutral-soft/30 grid gap-4 rounded-xl border p-4">
-              <FormField
-                id="incident-title"
-                label="Incident title"
-                error={errors.title?.message}
-              >
-                <Input
-                  id="incident-title"
-                  maxLength={255}
-                  aria-invalid={Boolean(errors.title)}
-                  aria-describedby={
-                    errors.title ? "incident-title-error" : undefined
-                  }
-                  placeholder="Concise incident title"
-                  {...register("title")}
+            ) : null}
+            <RelatedIncidentReview
+              items={relatedReview.items}
+              pending={mutation.isPending}
+              onView={(id) => setSelectedId(id)}
+              onBack={() => {
+                setRelatedReview(undefined);
+                setMessage(undefined);
+              }}
+              onConfirm={(reason) => void submit(relatedReview.values, reason)}
+            />
+          </>
+        ) : (
+          <form
+            className="space-y-5"
+            noValidate
+            onSubmit={handleSubmit((values) => submit(values))}
+          >
+            {message ? (
+              <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
+                <AlertTriangle
+                  className="text-danger mt-0.5 size-4 shrink-0"
+                  strokeWidth={1.8}
                 />
-              </FormField>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <FormField
-                  id="incident-severity"
-                  label="Severity"
-                  error={errors.severity?.message}
+                <p className="text-danger text-sm">{message}</p>
+              </div>
+            ) : null}
+            <input type="hidden" {...register("creationMode")} />
+
+            {/* ── Creation method ─────────────────────────────────────── */}
+            <div className="space-y-3">
+              <div className="border-border flex items-start gap-2 border-b pb-2">
+                <ShieldAlert
+                  className="text-brand mt-0.5 size-4 shrink-0"
+                  strokeWidth={1.8}
+                />
+                <h3 className="text-sm font-semibold">Creation method</h3>
+              </div>
+              {isSecurityOfficer ? (
+                <div
+                  aria-label="Incident creation methods"
+                  className="border-border bg-surface inline-flex w-full items-center gap-1 rounded-xl border p-1 shadow-xs"
+                  role="tablist"
                 >
-                  <Select id="incident-severity" {...register("severity")}>
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="critical">Critical</option>
-                  </Select>
-                </FormField>
-                <FormField
-                  id="occurred-at"
-                  label="Detected at (optional)"
-                  error={errors.occurredAt?.message}
-                >
-                  <Input
-                    id="occurred-at"
-                    type="datetime-local"
-                    {...register("occurredAt")}
+                  {(
+                    [
+                      {
+                        value: "source",
+                        label: "From confirmed source",
+                        icon: Link2,
+                      },
+                      {
+                        value: "manual",
+                        label: "Manual",
+                        icon: Plus,
+                      },
+                    ] as const
+                  ).map((option) => {
+                    const Icon = option.icon;
+                    const selected = creationMode === option.value;
+                    return (
+                      <button
+                        aria-selected={selected}
+                        className={cn(
+                          "inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                          selected
+                            ? "bg-brand text-brand-contrast font-semibold shadow-xs"
+                            : "text-muted hover:bg-neutral-soft hover:text-foreground",
+                        )}
+                        key={option.value}
+                        onClick={() => {
+                          setValue("creationMode", option.value, {
+                            shouldValidate: true,
+                          });
+                          if (option.value === "manual") {
+                            setValue("sourceId", "", { shouldValidate: true });
+                          }
+                        }}
+                        role="tab"
+                        type="button"
+                      >
+                        <Icon
+                          aria-hidden="true"
+                          className="size-4 shrink-0"
+                          strokeWidth={2}
+                        />
+                        <span>{option.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
+                  <Info
+                    className="text-brand mt-0.5 size-4 shrink-0"
+                    strokeWidth={1.8}
                   />
                   <p className="text-muted text-xs">
-                    {creationMode === "source"
-                      ? "Defaults to the source finding time when left blank."
-                      : "Defaults to the current time when left blank."}
+                    Submit the information you observed. The security team will
+                    review and investigate this report.
                   </p>
+                </div>
+              )}
+            </div>
+
+            {/* ── Source selection ─────────────────────────────────────── */}
+            {creationMode === "source" ? (
+              <div className="space-y-3">
+                <div className="border-border flex items-start gap-2 border-b pb-2">
+                  <Link2
+                    className="text-brand mt-0.5 size-4 shrink-0"
+                    strokeWidth={1.8}
+                  />
+                  <h3 className="text-sm font-semibold">Confirmed source</h3>
+                </div>
+                <div className="border-border bg-neutral-soft/30 space-y-3 rounded-xl border p-4">
+                  {sourceOptions.isError ? (
+                    <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
+                      <AlertTriangle
+                        className="text-danger mt-0.5 size-4 shrink-0"
+                        strokeWidth={1.8}
+                      />
+                      <p className="text-muted text-xs">
+                        Unable to load confirmed alerts and findings. Close and
+                        reopen the dialog to retry.
+                      </p>
+                    </div>
+                  ) : sourceOptions.data?.items.length === 0 ? (
+                    <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
+                      <AlertTriangle
+                        className="text-warning mt-0.5 size-4 shrink-0"
+                        strokeWidth={1.8}
+                      />
+                      <p className="text-muted text-xs">
+                        No eligible confirmed alerts or findings are available.
+                      </p>
+                    </div>
+                  ) : null}
+                  <FormField
+                    id="incident-source"
+                    label="Confirmed alert or finding"
+                    error={errors.sourceId?.message}
+                  >
+                    <Select
+                      id="incident-source"
+                      disabled={
+                        sourceOptions.isPending || sourceOptions.isError
+                      }
+                      {...register("sourceId", {
+                        onChange: (event) => {
+                          const source = sourceOptions.data?.items.find(
+                            (item) => item.findingId === event.target.value,
+                          );
+                          if (!source) return;
+                          setValue("title", source.title, {
+                            shouldValidate: true,
+                          });
+                          setValue("description", source.description ?? "", {
+                            shouldValidate: true,
+                          });
+                          setValue("severity", source.severity, {
+                            shouldValidate: true,
+                          });
+                          setValue(
+                            "occurredAt",
+                            source.detectedAt.slice(0, 16),
+                          );
+                        },
+                      })}
+                    >
+                      <option value="">
+                        {sourceOptions.isPending
+                          ? "Loading eligible sources…"
+                          : "Select a source"}
+                      </option>
+                      {sourceOptions.data?.items.map((source) => (
+                        <option key={source.findingId} value={source.findingId}>
+                          {source.title} · Alert{" "}
+                          {source.alertId.slice(0, 8).toUpperCase()}
+                        </option>
+                      ))}
+                    </Select>
+                    <p className="text-muted text-xs">
+                      Only confirmed sources that are not already linked to an
+                      incident are shown.
+                    </p>
+                  </FormField>
+                  <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
+                    <Info
+                      className="text-brand mt-0.5 size-4 shrink-0"
+                      strokeWidth={1.8}
+                    />
+                    <p className="text-muted text-xs">
+                      Creating the incident permanently links it to the selected
+                      security finding for audit traceability.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : isSecurityOfficer ? (
+              <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
+                <AlertTriangle
+                  className="text-warning mt-0.5 size-4 shrink-0"
+                  strokeWidth={1.8}
+                />
+                <p className="text-muted text-xs">
+                  Create manually only when no confirmed alert or finding
+                  exists. The incident will have no originating-source link.
+                </p>
+              </div>
+            ) : null}
+
+            {/* ── Incident details ─────────────────────────────────────── */}
+            <div className="space-y-3">
+              <div className="border-border flex items-start gap-2 border-b pb-2">
+                <FileText
+                  className="text-brand mt-0.5 size-4 shrink-0"
+                  strokeWidth={1.8}
+                />
+                <h3 className="text-sm font-semibold">Incident details</h3>
+              </div>
+              <div className="border-border bg-neutral-soft/30 grid gap-4 rounded-xl border p-4">
+                <FormField
+                  id="incident-title"
+                  label="Incident title"
+                  error={errors.title?.message}
+                >
+                  <Input
+                    id="incident-title"
+                    maxLength={255}
+                    aria-invalid={Boolean(errors.title)}
+                    aria-describedby={
+                      errors.title ? "incident-title-error" : undefined
+                    }
+                    placeholder="Concise incident title"
+                    {...register("title")}
+                  />
+                </FormField>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField
+                    id="incident-severity"
+                    label="Severity"
+                    error={errors.severity?.message}
+                  >
+                    <Select id="incident-severity" {...register("severity")}>
+                      <option value="low">Low</option>
+                      <option value="medium">Medium</option>
+                      <option value="high">High</option>
+                      <option value="critical">Critical</option>
+                    </Select>
+                  </FormField>
+                  <FormField
+                    id="occurred-at"
+                    label="Detected at (optional)"
+                    error={errors.occurredAt?.message}
+                  >
+                    <Input
+                      id="occurred-at"
+                      type="datetime-local"
+                      {...register("occurredAt")}
+                    />
+                    <p className="text-muted text-xs">
+                      {creationMode === "source"
+                        ? "Defaults to the source finding time when left blank."
+                        : "Defaults to the current time when left blank."}
+                    </p>
+                  </FormField>
+                </div>
+                <FormField
+                  id="incident-description"
+                  label="Description"
+                  error={errors.description?.message}
+                >
+                  <Textarea
+                    id="incident-description"
+                    className="min-h-36"
+                    maxLength={10000}
+                    aria-invalid={Boolean(errors.description)}
+                    aria-describedby={
+                      errors.description
+                        ? "incident-description-error"
+                        : undefined
+                    }
+                    placeholder="Record the confirmed event, affected scope, and relevant investigation context."
+                    {...register("description")}
+                  />
                 </FormField>
               </div>
-              <FormField
-                id="incident-description"
-                label="Description"
-                error={errors.description?.message}
-              >
-                <Textarea
-                  id="incident-description"
-                  className="min-h-36"
-                  maxLength={10000}
-                  aria-invalid={Boolean(errors.description)}
-                  aria-describedby={
-                    errors.description ? "incident-description-error" : undefined
-                  }
-                  placeholder="Record the confirmed event, affected scope, and relevant investigation context."
-                  {...register("description")}
-                />
-              </FormField>
             </div>
-          </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
-            <Button variant="secondary" type="button" onClick={close}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={
-                mutation.isPending ||
-                (creationMode === "source" &&
-                  (!selectedSource || sourceOptions.isPending))
-              }
-            >
-              {mutation.isPending ? (
-                <>
-                  <Loader2 className="mr-1.5 size-3.5 animate-spin" strokeWidth={2} />
-                  Creating…
-                </>
-              ) : (
-                "Create incident"
-              )}
-            </Button>
-          </div>
-        </form>}
+            <div className="border-border flex items-center justify-end gap-2 border-t pt-4">
+              <Button variant="secondary" type="button" onClick={close}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={
+                  mutation.isPending ||
+                  (creationMode === "source" &&
+                    (!selectedSource || sourceOptions.isPending))
+                }
+              >
+                {mutation.isPending ? (
+                  <>
+                    <Loader2
+                      className="mr-1.5 size-3.5 animate-spin"
+                      strokeWidth={2}
+                    />
+                    Creating…
+                  </>
+                ) : (
+                  "Create incident"
+                )}
+              </Button>
+            </div>
+          </form>
+        )}
       </Dialog>
       <Dialog
         dialogRef={assignmentDialogRef}
@@ -1574,8 +1667,11 @@ export function IncidentReportingManager() {
               {/* Alerts */}
               {assignmentMutation.isError ? (
                 <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-                  <p className="text-sm text-danger">
+                  <AlertTriangle
+                    className="text-danger mt-0.5 size-4 shrink-0"
+                    strokeWidth={1.8}
+                  />
+                  <p className="text-danger text-sm">
                     {assignmentMutation.error instanceof Error
                       ? assignmentMutation.error.message
                       : "Unable to assign this incident. Review the values and try again."}
@@ -1584,8 +1680,13 @@ export function IncidentReportingManager() {
               ) : null}
               {assignmentOptions.isError ? (
                 <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-                  <p className="text-sm text-muted">Unable to load eligible handlers. Try reopening this dialog.</p>
+                  <AlertTriangle
+                    className="text-danger mt-0.5 size-4 shrink-0"
+                    strokeWidth={1.8}
+                  />
+                  <p className="text-muted text-sm">
+                    Unable to load eligible handlers. Try reopening this dialog.
+                  </p>
                 </div>
               ) : null}
 
@@ -1838,8 +1939,13 @@ export function IncidentReportingManager() {
                 />
               ) : evidence.isError ? (
                 <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-                  <p className="text-sm text-muted">Unable to load incident evidence.</p>
+                  <AlertTriangle
+                    className="text-danger mt-0.5 size-4 shrink-0"
+                    strokeWidth={1.8}
+                  />
+                  <p className="text-muted text-sm">
+                    Unable to load incident evidence.
+                  </p>
                 </div>
               ) : evidence.data?.items.length ? (
                 <ul className="border-border divide-border divide-y rounded-lg border">
@@ -1925,8 +2031,11 @@ export function IncidentReportingManager() {
                 <h3 className="text-sm font-semibold">Attach a file</h3>
                 {evidenceError ? (
                   <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-                    <p className="text-sm text-danger">{evidenceError}</p>
+                    <AlertTriangle
+                      className="text-danger mt-0.5 size-4 shrink-0"
+                      strokeWidth={1.8}
+                    />
+                    <p className="text-danger text-sm">{evidenceError}</p>
                   </div>
                 ) : null}
                 <FormField
@@ -1964,13 +2073,16 @@ export function IncidentReportingManager() {
                   />
                 </FormField>
                 <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                  <Info className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.8} />
-                  <p className="text-xs text-muted">
+                  <Info
+                    className="text-brand mt-0.5 size-4 shrink-0"
+                    strokeWidth={1.8}
+                  />
+                  <p className="text-muted text-xs">
                     Files are checksum-protected and retained with uploader and
                     audit information.
                   </p>
                 </div>
-                <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
+                <div className="border-border flex items-center justify-end gap-2 border-t pt-4">
                   <Button
                     type="button"
                     variant="secondary"
@@ -1984,12 +2096,19 @@ export function IncidentReportingManager() {
                   >
                     {evidenceMutation.isPending ? (
                       <>
-                        <Loader2 className="mr-1.5 size-3.5 animate-spin" strokeWidth={2} />
+                        <Loader2
+                          className="mr-1.5 size-3.5 animate-spin"
+                          strokeWidth={2}
+                        />
                         Uploading…
                       </>
                     ) : (
                       <>
-                        <Paperclip aria-hidden="true" className="size-4" strokeWidth={1.8} />
+                        <Paperclip
+                          aria-hidden="true"
+                          className="size-4"
+                          strokeWidth={1.8}
+                        />
                         Attach file
                       </>
                     )}
@@ -1999,15 +2118,22 @@ export function IncidentReportingManager() {
             ) : (
               <div className="space-y-4">
                 <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                  <Info className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.8} />
-                  <p className="text-xs text-muted">
+                  <Info
+                    className="text-brand mt-0.5 size-4 shrink-0"
+                    strokeWidth={1.8}
+                  />
+                  <p className="text-muted text-xs">
                     {evidenceTarget.status === "closed"
                       ? "Closed incidents are read-only. Existing evidence remains available for download."
                       : "Only the active incident handler or an incident coordinator can attach files. Existing evidence remains available for download."}
                   </p>
                 </div>
-                <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
-                  <Button variant="secondary" type="button" onClick={closeEvidence}>
+                <div className="border-border flex items-center justify-end gap-2 border-t pt-4">
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    onClick={closeEvidence}
+                  >
                     Close
                   </Button>
                 </div>
@@ -2029,10 +2155,13 @@ export function IncidentReportingManager() {
             onSubmit={removalForm.handleSubmit(submitRemoval)}
           >
             <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-              <p className="text-xs text-muted">
-                This permanently removes the evidence record and stored file. The
-                file metadata and your reason remain in the audit log.
+              <AlertTriangle
+                className="text-danger mt-0.5 size-4 shrink-0"
+                strokeWidth={1.8}
+              />
+              <p className="text-muted text-xs">
+                This permanently removes the evidence record and stored file.
+                The file metadata and your reason remain in the audit log.
               </p>
             </div>
             <div className="border-border bg-neutral-soft/30 rounded-xl border p-4">
@@ -2049,8 +2178,11 @@ export function IncidentReportingManager() {
             </div>
             {removalMutation.isError ? (
               <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-                <p className="text-sm text-danger">
+                <AlertTriangle
+                  className="text-danger mt-0.5 size-4 shrink-0"
+                  strokeWidth={1.8}
+                />
+                <p className="text-danger text-sm">
                   {removalMutation.error instanceof Error
                     ? removalMutation.error.message
                     : "Unable to remove the evidence."}
@@ -2150,9 +2282,15 @@ export function IncidentReportingManager() {
 
             {/* Error banner */}
             {progressMutation.isError ? (
-              <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5" role="alert">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-                <p className="text-sm text-danger">
+              <div
+                className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5"
+                role="alert"
+              >
+                <AlertTriangle
+                  className="text-danger mt-0.5 size-4 shrink-0"
+                  strokeWidth={1.8}
+                />
+                <p className="text-danger text-sm">
                   {progressMutation.error instanceof Error
                     ? progressMutation.error.message
                     : "Unable to update incident progress."}
@@ -2160,7 +2298,8 @@ export function IncidentReportingManager() {
               </div>
             ) : null}
 
-            {progressOptions[progressTarget.status]?.length ? (
+            {canHandleIncident(progressTarget) &&
+            progressOptions[progressTarget.status]?.length ? (
               <>
                 {/* Section 1 — Next phase selection */}
                 <section
@@ -2614,8 +2753,11 @@ export function IncidentReportingManager() {
               {/* Error banner */}
               {classificationMutation.isError ? (
                 <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-                  <p className="text-sm text-danger">
+                  <AlertTriangle
+                    className="text-danger mt-0.5 size-4 shrink-0"
+                    strokeWidth={1.8}
+                  />
+                  <p className="text-danger text-sm">
                     {classificationMutation.error instanceof Error
                       ? classificationMutation.error.message
                       : "Unable to classify this incident. Review the values and try again."}
@@ -2860,10 +3002,15 @@ export function IncidentReportingManager() {
         ) : detail.isError ? (
           <div className="space-y-5">
             <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" strokeWidth={1.8} />
-              <p className="text-sm text-muted">Unable to load this incident report.</p>
+              <AlertTriangle
+                className="text-danger mt-0.5 size-4 shrink-0"
+                strokeWidth={1.8}
+              />
+              <p className="text-muted text-sm">
+                Unable to load this incident report.
+              </p>
             </div>
-            <div className="flex items-center justify-between border-t border-border pt-4">
+            <div className="border-border flex items-center justify-between border-t pt-4">
               <div />
               <div className="flex items-center gap-3">
                 <Button
@@ -2890,10 +3037,10 @@ export function IncidentReportingManager() {
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="font-mono font-semibold text-muted">
+                    <span className="text-muted font-mono font-semibold">
                       {detail.data.incidentCode}
                     </span>
-                    <span className="text-foreground font-semibold break-words text-sm">
+                    <span className="text-foreground text-sm font-semibold break-words">
                       {detail.data.title}
                     </span>
                   </div>
@@ -2905,20 +3052,21 @@ export function IncidentReportingManager() {
               <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
                 <span className="text-muted">
                   Handler:{" "}
-                  <span className="font-medium text-foreground">
-                    {detail.data.currentAssignment?.assignee.name ?? "Unassigned"}
+                  <span className="text-foreground font-medium">
+                    {detail.data.currentAssignment?.assignee.name ??
+                      "Unassigned"}
                   </span>
                 </span>
                 <span className="text-muted">
                   Reported:{" "}
-                  <span className="font-medium text-foreground">
+                  <span className="text-foreground font-medium">
                     {formatDate(detail.data.createdAt)}
                   </span>
                 </span>
                 {detail.data.createdBy ? (
                   <span className="text-muted">
                     Reported by:{" "}
-                    <span className="font-medium text-foreground">
+                    <span className="text-foreground font-medium">
                       {detail.data.createdBy.name}
                     </span>
                   </span>
@@ -2959,37 +3107,43 @@ export function IncidentReportingManager() {
             </dl>
 
             {/* Description */}
-            <section aria-labelledby="detail-description-heading" className="space-y-3">
-              <div className="flex items-start gap-2 border-b border-border pb-2">
+            <section
+              aria-labelledby="detail-description-heading"
+              className="space-y-3"
+            >
+              <div className="border-border flex items-start gap-2 border-b pb-2">
                 <FileText
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-brand"
+                  className="text-brand mt-0.5 size-4 shrink-0"
                   strokeWidth={1.8}
                 />
                 <h3
                   id="detail-description-heading"
-                  className="text-sm font-semibold text-foreground"
+                  className="text-foreground text-sm font-semibold"
                 >
                   Description
                 </h3>
               </div>
-              <p className="text-muted leading-6 break-words whitespace-pre-wrap text-sm">
+              <p className="text-muted text-sm leading-6 break-words whitespace-pre-wrap">
                 {detail.data.description ?? "No description provided."}
               </p>
             </section>
 
             {/* Origin traceability */}
             {detail.data.source ? (
-              <section aria-labelledby="detail-source-heading" className="space-y-3">
-                <div className="flex items-start gap-2 border-b border-border pb-2">
+              <section
+                aria-labelledby="detail-source-heading"
+                className="space-y-3"
+              >
+                <div className="border-border flex items-start gap-2 border-b pb-2">
                   <Link2
                     aria-hidden="true"
-                    className="mt-0.5 size-4 shrink-0 text-brand"
+                    className="text-brand mt-0.5 size-4 shrink-0"
                     strokeWidth={1.8}
                   />
                   <h3
                     id="detail-source-heading"
-                    className="text-sm font-semibold text-foreground"
+                    className="text-foreground text-sm font-semibold"
                   >
                     Origin traceability
                   </h3>
@@ -2997,11 +3151,11 @@ export function IncidentReportingManager() {
                 <div className="border-border bg-neutral-soft/30 rounded-xl border p-3.5">
                   <p className="text-muted text-xs">
                     Finding{" "}
-                    <span className="font-mono text-foreground">
+                    <span className="text-foreground font-mono">
                       {detail.data.source.findingId}
                     </span>{" "}
-                    Â· Alert{" "}
-                    <span className="font-mono text-foreground">
+                    · Alert{" "}
+                    <span className="text-foreground font-mono">
                       {detail.data.source.alertId}
                     </span>
                   </p>
@@ -3013,17 +3167,20 @@ export function IncidentReportingManager() {
             ) : null}
 
             {/* Affected assets */}
-            <section aria-labelledby="affected-assets-heading" className="space-y-3">
-              <div className="flex items-start gap-2 border-b border-border pb-2">
+            <section
+              aria-labelledby="affected-assets-heading"
+              className="space-y-3"
+            >
+              <div className="border-border flex items-start gap-2 border-b pb-2">
                 <ShieldAlert
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-brand"
+                  className="text-brand mt-0.5 size-4 shrink-0"
                   strokeWidth={1.8}
                 />
                 <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
                   <h3
                     id="affected-assets-heading"
-                    className="text-sm font-semibold text-foreground"
+                    className="text-foreground text-sm font-semibold"
                   >
                     Affected assets
                   </h3>
@@ -3044,8 +3201,8 @@ export function IncidentReportingManager() {
                           {asset.name}
                         </p>
                         <p className="text-muted mt-0.5 text-xs break-words">
-                          <span className="font-mono">{asset.assetCode}</span>{" "}
-                          Â· {asset.assetType}
+                          <span className="font-mono">{asset.assetCode}</span> ·{" "}
+                          {asset.assetType}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -3072,7 +3229,7 @@ export function IncidentReportingManager() {
                     className="text-muted mx-auto mb-2 size-7"
                     strokeWidth={1.5}
                   />
-                  <p className="text-sm font-medium text-foreground">
+                  <p className="text-foreground text-sm font-medium">
                     No affected assets
                   </p>
                   <p className="text-muted mt-0.5 text-xs">
@@ -3087,16 +3244,16 @@ export function IncidentReportingManager() {
               aria-labelledby="linked-context-heading"
               className="space-y-3"
             >
-              <div className="flex items-start gap-2 border-b border-border pb-2">
+              <div className="border-border flex items-start gap-2 border-b pb-2">
                 <Eye
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-brand"
+                  className="text-brand mt-0.5 size-4 shrink-0"
                   strokeWidth={1.8}
                 />
                 <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
                   <h3
                     id="linked-context-heading"
-                    className="text-sm font-semibold text-foreground"
+                    className="text-foreground text-sm font-semibold"
                   >
                     Investigation context
                   </h3>
@@ -3108,14 +3265,14 @@ export function IncidentReportingManager() {
                   title="Linked controls"
                   empty="No controls linked."
                   items={detail.data.linkedControls.map(
-                    (item) => `${item.controlCode} Â· ${item.name}`,
+                    (item) => `${item.controlCode} · ${item.name}`,
                   )}
                 />
                 <ContextList
                   title="Linked risks"
                   empty="No existing risks linked."
                   items={detail.data.linkedRisks.map(
-                    (item) => `${item.riskCode} Â· ${item.title}`,
+                    (item) => `${item.riskCode} · ${item.title}`,
                   )}
                 />
                 <ContextList
@@ -3123,31 +3280,34 @@ export function IncidentReportingManager() {
                   empty="No control weaknesses recorded."
                   items={detail.data.controlWeaknesses.map(
                     (item) =>
-                      `${item.control.control_code} Â· ${item.description}`,
+                      `${item.control.control_code} · ${item.description}`,
                   )}
                 />
                 <ContextList
                   title="Risk reassessment requests"
                   empty="No reassessment requests recorded."
                   items={detail.data.riskReassessmentRequests.map(
-                    (item) => `${item.risk.risk_code} Â· ${item.status}`,
+                    (item) => `${item.risk.risk_code} · ${item.status}`,
                   )}
                 />
               </div>
             </section>
 
             {/* Response actions */}
-            <section aria-labelledby="response-actions-heading" className="space-y-3">
-              <div className="flex items-start gap-2 border-b border-border pb-2">
+            <section
+              aria-labelledby="response-actions-heading"
+              className="space-y-3"
+            >
+              <div className="border-border flex items-start gap-2 border-b pb-2">
                 <GitBranch
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-brand"
+                  className="text-brand mt-0.5 size-4 shrink-0"
                   strokeWidth={1.8}
                 />
                 <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
                   <h3
                     id="response-actions-heading"
-                    className="text-sm font-semibold text-foreground"
+                    className="text-foreground text-sm font-semibold"
                   >
                     Response actions
                   </h3>
@@ -3179,7 +3339,7 @@ export function IncidentReportingManager() {
                       </p>
                       <p className="text-muted mt-1.5 text-xs">
                         Performed by{" "}
-                        <span className="font-medium text-foreground">
+                        <span className="text-foreground font-medium">
                           {action.performedBy?.name ?? "Unknown user"}
                         </span>
                       </p>
@@ -3193,7 +3353,7 @@ export function IncidentReportingManager() {
                     className="text-muted mx-auto mb-2 size-7"
                     strokeWidth={1.5}
                   />
-                  <p className="text-sm font-medium text-foreground">
+                  <p className="text-foreground text-sm font-medium">
                     No response actions yet
                   </p>
                   <p className="text-muted mt-0.5 text-xs">
@@ -3204,16 +3364,19 @@ export function IncidentReportingManager() {
             </section>
 
             {/* Handling history */}
-            <section aria-labelledby="handling-history-heading" className="space-y-3">
-              <div className="flex items-start gap-2 border-b border-border pb-2">
+            <section
+              aria-labelledby="handling-history-heading"
+              className="space-y-3"
+            >
+              <div className="border-border flex items-start gap-2 border-b pb-2">
                 <History
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-brand"
+                  className="text-brand mt-0.5 size-4 shrink-0"
                   strokeWidth={2}
                 />
                 <h3
                   id="handling-history-heading"
-                  className="text-sm font-semibold text-foreground"
+                  className="text-foreground text-sm font-semibold"
                 >
                   Handling history
                 </h3>
@@ -3234,7 +3397,7 @@ export function IncidentReportingManager() {
                           {event.phase
                             ? formatWorkflowLabel(event.phase)
                             : formatWorkflowLabel(event.type)}
-                          {event.actor ? ` Â· ${event.actor.name}` : ""}
+                          {event.actor ? ` · ${event.actor.name}` : ""}
                         </p>
                       </div>
                       <time
@@ -3250,16 +3413,19 @@ export function IncidentReportingManager() {
             </section>
 
             {/* Related records */}
-            <section aria-labelledby="related-records-heading" className="space-y-3">
-              <div className="flex items-start gap-2 border-b border-border pb-2">
+            <section
+              aria-labelledby="related-records-heading"
+              className="space-y-3"
+            >
+              <div className="border-border flex items-start gap-2 border-b pb-2">
                 <Paperclip
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-brand"
+                  className="text-brand mt-0.5 size-4 shrink-0"
                   strokeWidth={1.8}
                 />
                 <h3
                   id="related-records-heading"
-                  className="text-sm font-semibold text-foreground"
+                  className="text-foreground text-sm font-semibold"
                 >
                   Related records
                 </h3>
@@ -3282,7 +3448,7 @@ export function IncidentReportingManager() {
             </section>
 
             {/* Footer */}
-            <div className="flex justify-end border-t border-border pt-4">
+            <div className="border-border flex justify-end border-t pt-4">
               <Button
                 variant="secondary"
                 onClick={() => setSelectedId(undefined)}
@@ -3308,22 +3474,39 @@ export function IncidentReportingManager() {
       />
       <RecordControlWeaknessDialog
         incident={controlWeaknessTarget}
+        canManage={
+          controlWeaknessTarget
+            ? canHandleIncident(controlWeaknessTarget)
+            : false
+        }
         onClose={() => setControlWeaknessTarget(undefined)}
       />
       <CreateRiskReassessmentRequestDialog
         incident={riskReassessmentTarget}
+        canManage={
+          riskReassessmentTarget
+            ? canHandleIncident(riskReassessmentTarget)
+            : false
+        }
         onClose={() => setRiskReassessmentTarget(undefined)}
       />
       <RecordEradicationActionDialog
         incident={eradicationTarget}
+        canManage={
+          eradicationTarget ? canHandleIncident(eradicationTarget) : false
+        }
         onClose={() => setEradicationTarget(undefined)}
       />
       <RecordRecoveryActionDialog
         incident={recoveryTarget}
+        canManage={recoveryTarget ? canHandleIncident(recoveryTarget) : false}
         onClose={() => setRecoveryTarget(undefined)}
       />
       <RecordContainmentActionDialog
         incident={containmentTarget}
+        canManage={
+          containmentTarget ? canHandleIncident(containmentTarget) : false
+        }
         onClose={() => setContainmentTarget(undefined)}
       />
       <RootCauseAnalysisDialog

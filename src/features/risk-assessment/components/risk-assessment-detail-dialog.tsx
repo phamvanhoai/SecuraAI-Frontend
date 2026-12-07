@@ -243,7 +243,7 @@ export function RiskAssessmentDetailDialog({
               <dl className="grid gap-4 sm:grid-cols-2">
                 <Fact label="Opened by" value={risk.currentReview.openedByName ?? "Not recorded"} />
                 <Fact label="Opened at" value={`${new Intl.DateTimeFormat("en-GB", {
-                  timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short",
+                  timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
                 }).format(new Date(risk.currentReview.openedAt))} (UTC+7)`} />
                 <div className="border-border bg-surface min-w-0 rounded-xl border p-3">
                   <dt className="text-muted text-xs">Review due date when opened</dt>
@@ -263,7 +263,7 @@ export function RiskAssessmentDetailDialog({
               </summary>
               <div className="mt-3 space-y-4">{risk.reviewHistory.map((review) => (
                 <article key={review.completedAt} className="bg-surface rounded-xl border border-border p-4 text-sm">
-                  <p className="font-medium">Completed by {review.completedByName ?? "Not recorded"} · {new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" }).format(new Date(review.completedAt))} (UTC+7)</p>
+                  <p className="font-medium">Completed by {review.completedByName ?? "Not recorded"} · {new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(review.completedAt))} (UTC+7)</p>
                   <p className="mt-2 whitespace-pre-wrap break-words">{review.conclusion}</p>
                   <p className="text-muted mt-2">Opened by: {review.openedByName ?? "Not recorded"} · {review.openedAt ? format(review.openedAt) : "Not recorded"}</p>
                   <p className="whitespace-pre-wrap break-words">Opening reason: {review.openingReason ?? "Not recorded"}</p>

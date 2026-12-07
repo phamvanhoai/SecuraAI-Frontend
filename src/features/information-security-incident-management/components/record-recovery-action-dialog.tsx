@@ -33,9 +33,11 @@ import {
 
 export function RecordRecoveryActionDialog({
   incident,
+  canManage = true,
   onClose,
 }: {
   incident: Incident | undefined;
+  canManage?: boolean;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -59,17 +61,21 @@ export function RecordRecoveryActionDialog({
       resetMutation();
       setPage(1);
       setTab(
-        canRecordIncidentAction(incident.status, "recovery")
+        canManage && canRecordIncidentAction(incident.status, "recovery")
           ? "record"
           : "history",
       );
       dialog.showModal();
     }
     if (!incident && dialog.open) dialog.close();
-  }, [incident, resetForm, resetMutation]);
+  }, [incident, canManage, resetForm, resetMutation]);
 
   const submit = async (values: RecoveryForm) => {
-    if (!incident || !canRecordIncidentAction(incident.status, "recovery"))
+    if (
+      !incident ||
+      !canManage ||
+      !canRecordIncidentAction(incident.status, "recovery")
+    )
       return;
     try {
       await mutation.mutateAsync({ id: incident.id, values });
@@ -86,7 +92,7 @@ export function RecordRecoveryActionDialog({
   };
 
   const canRecord = incident
-    ? canRecordIncidentAction(incident.status, "recovery")
+    ? canManage && canRecordIncidentAction(incident.status, "recovery")
     : false;
 
   return (
@@ -101,8 +107,14 @@ export function RecordRecoveryActionDialog({
     >
       {incident ? (
         <div className="space-y-5">
+          {!canManage && incident.status !== "closed" ? (
+            <Alert className="border-warning/25 bg-warning-soft text-warning">
+              Only the assigned incident handler can record recovery actions.
+              Existing history remains available to review.
+            </Alert>
+          ) : null}
           {/* Phase-not-started warning */}
-          {!canRecord && incident.status !== "closed" ? (
+          {canManage && !canRecord && incident.status !== "closed" ? (
             <Alert className="border-warning/25 bg-warning-soft text-warning">
               Recovery has not started. Use Actions → Update handling phase
               before recording recovery actions.
@@ -429,7 +441,7 @@ export function RecordRecoveryActionDialog({
                         </span>
                         <span aria-hidden="true">·</span>
                         <time dateTime={action.performedAt}>
-                          {new Date(action.performedAt).toLocaleString()}
+                          {new Date(action.performedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                         </time>
                       </p>
                     </li>

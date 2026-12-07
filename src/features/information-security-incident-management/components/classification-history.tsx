@@ -39,7 +39,7 @@ export function ClassificationHistory({ incidentId }: { incidentId: string }) {
               <p className="text-muted mt-1 text-sm">
                 {entry.classifiedBy?.name ?? "Unknown user"} ·{" "}
                 <time dateTime={entry.classifiedAt}>
-                  {new Date(entry.classifiedAt).toLocaleString()}
+                  {new Date(entry.classifiedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                 </time>
               </p>
               <p className="mt-2 text-sm leading-6 [overflow-wrap:anywhere] whitespace-pre-wrap">

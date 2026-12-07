@@ -37,9 +37,11 @@ type Tab = "create" | "history";
 
 export function CreateRiskReassessmentRequestDialog({
   incident,
+  canManage = true,
   onClose,
 }: {
   incident: Incident | undefined;
+  canManage?: boolean;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -66,22 +68,22 @@ export function CreateRiskReassessmentRequestDialog({
   ];
 
   const visibleTabs =
-    incident?.status === "closed"
+    incident?.status === "closed" || !canManage
       ? tabs.filter((t) => t.id === "history")
       : tabs;
 
   useEffect(() => {
     if (incident) {
-      setTab(incident.status === "closed" ? "history" : "create");
+      setTab(incident.status === "closed" || !canManage ? "history" : "create");
       form.reset({ riskId: "", controlFindingId: "", reason: "" });
       ref.current?.showModal();
     } else {
       ref.current?.close();
     }
-  }, [form, incident]);
+  }, [canManage, form, incident]);
 
   const submit = async (values: CreateRiskReassessmentRequestForm) => {
-    if (!incident) return;
+    if (!incident || !canManage) return;
     try {
       const request = await mutation.mutateAsync({ id: incident.id, values });
       toast.success(
@@ -105,7 +107,11 @@ export function CreateRiskReassessmentRequestDialog({
   return (
     <Dialog
       dialogRef={ref}
-      title="Request risk reassessment"
+      title={
+        canManage
+          ? "Request risk reassessment"
+          : "Risk reassessment request history"
+      }
       className="max-h-[calc(100dvh-2rem)] w-[min(52rem,calc(100%-2rem))] overflow-y-auto"
       onClose={close}
     >

@@ -32,7 +32,8 @@ import type {
 import { PolicyViewTabs } from "./policy-view-tabs";
 const initial: EmployeePolicyQuery = { page: 1, limit: 20, status: "all" };
 function formatAcknowledgementDate(value: string): string {
-  return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(value));
 }
 export function EmployeePolicyAcknowledgementManager({
   onViewHistory,

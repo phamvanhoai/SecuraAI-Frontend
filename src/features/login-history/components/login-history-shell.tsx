@@ -64,7 +64,7 @@ const columns: readonly DataTableColumn<LoginHistoryItem>[] = [
         className="whitespace-nowrap tabular-nums"
         dateTime={item.loginTime}
       >
-        {new Date(item.loginTime).toLocaleString("en-GB")}
+        {new Date(item.loginTime).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
       </time>
     ),
   },

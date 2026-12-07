@@ -52,7 +52,7 @@ export async function requestLogin(
 }
 
 export async function requestTokenPair(
-  path: "/auth/login" | "/auth/google" | "/auth/refresh",
+  path: "/auth/login" | "/auth/refresh",
   body: unknown,
   request: Request,
 ): Promise<{ response: Response; tokens?: AuthTokenPair }> {

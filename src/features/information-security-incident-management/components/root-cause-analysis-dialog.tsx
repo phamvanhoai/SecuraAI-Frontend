@@ -301,7 +301,7 @@ export function RootCauseAnalysisDialog({
                     <time dateTime={current.data.analysis.analyzedAt}>
                       {new Date(
                         current.data.analysis.analyzedAt,
-                      ).toLocaleString()}
+                      ).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                     </time>
                   </p>
                 ) : null}
@@ -355,7 +355,7 @@ export function RootCauseAnalysisDialog({
                       <p className="text-muted text-xs">
                         {entry.savedBy?.name ?? "Unknown officer"} ·{" "}
                         <time dateTime={entry.savedAt}>
-                          {new Date(entry.savedAt).toLocaleString()}
+                          {new Date(entry.savedAt).toLocaleString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}
                         </time>
                       </p>
                       {entry.findings ? (
