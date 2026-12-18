@@ -10,7 +10,7 @@ it("sends detection time using the backend contract without override on the firs
   await expect(reportIncident(input)).rejects.toThrow("test boundary");
   expect(apiRequest).toHaveBeenCalledWith("/api/incidents", expect.objectContaining({ body: {
     sourceType: "manual", title: input.title, description: input.description, severity: "high",
-    detectedAt: new Date(input.occurredAt).toISOString(),
+    detectedAt: "2026-11-26T01:00:00.000Z",
   } }));
 });
 it("retries the same source details with the reason and reviewed incident identifiers", async () => {

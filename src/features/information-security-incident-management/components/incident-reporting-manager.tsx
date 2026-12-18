@@ -91,6 +91,7 @@ import { CloseIncidentDialog } from "./close-incident-dialog";
 import { ClassificationHistory } from "./classification-history";
 import { AssignmentHistory } from "./assignment-history";
 import { RecordContainmentActionDialog } from "./record-containment-action-dialog";
+import { toVietnamDateTimeLocal } from "../utils/incident-date-time";
 import {
   RelatedIncidentReview,
   relatedIncidentErrorSchema,
@@ -1342,7 +1343,7 @@ export function IncidentReportingManager() {
                           });
                           setValue(
                             "occurredAt",
-                            source.detectedAt.slice(0, 16),
+                            toVietnamDateTimeLocal(source.detectedAt),
                           );
                         },
                       })}

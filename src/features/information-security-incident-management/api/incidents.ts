@@ -79,6 +79,7 @@ import {
   riskReassessmentRequestSchema,
   type CreateRiskReassessmentRequestForm,
 } from "../schemas/risk-reassessment-request-schema";
+import { vietnamDateTimeLocalToIso } from "../utils/incident-date-time";
 
 export async function listRiskReassessmentRequestHistory(
   id: string,
@@ -350,7 +351,7 @@ export async function reportIncident(
             }
           : {}),
         ...(input.occurredAt
-          ? { detectedAt: new Date(input.occurredAt).toISOString() }
+          ? { detectedAt: vietnamDateTimeLocalToIso(input.occurredAt) }
           : {}),
       },
     }),
