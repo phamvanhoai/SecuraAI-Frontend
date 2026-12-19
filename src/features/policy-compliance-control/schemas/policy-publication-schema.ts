@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { publishedApplicabilitySchema } from "./policy-applicability-schema";
 
 const paginationSchema = z.object({
   page: z.number().int().positive(),
@@ -30,6 +31,7 @@ export const publishablePolicyListSchema = z.object({
 });
 
 export const policyReviewDetailSchema = z.object({
+  applicability: publishedApplicabilitySchema,
   policyId: z.string().uuid(),
   policyCode: z.string(),
   title: z.string(),

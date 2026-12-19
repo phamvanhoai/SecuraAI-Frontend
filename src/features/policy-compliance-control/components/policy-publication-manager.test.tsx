@@ -75,6 +75,7 @@ vi.mock("../hooks/use-policy-publication", () => ({
           description: "Corporate security requirements",
           ownerUserId: "00000000-0000-4000-8000-000000000012",
           policyStatus: "draft",
+          applicability: { departments: [], roleCodes: ['EMPLOYEE'], userGroups: [], organizationalScope: 'Submitted office scope', rationale: 'Scope for Admin review.', referenceBasis: 'ISO 27001' },
           updatedAt: "2026-09-11T08:00:00.000Z",
           version: {
             id: "00000000-0000-4000-8000-000000000011",
@@ -192,6 +193,8 @@ describe("PolicyPublicationManager", () => {
     );
     await user.click(screen.getByRole("button", { name: "Review details" }));
     expect(screen.getByText("Policy content", { selector: "pre" })).toBeInTheDocument();
+    expect(screen.getByText('Submitted office scope')).toBeVisible();
+    expect(screen.getByText('ISO 27001')).toBeVisible();
     expect(
       screen.getByText(/Confirm that you have reviewed/),
     ).toBeInTheDocument();

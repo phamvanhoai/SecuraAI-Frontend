@@ -1,4 +1,5 @@
 "use client";
+import { PolicyApplicabilitySummary } from "./policy-applicability-summary";
 
 import {
   AlertTriangle,
@@ -693,6 +694,8 @@ export function PolicyPublicationManager({
             </div>
 
             {/* Policy content section */}
+            {/* Let Admin read the submitted scope before making a decision. */}
+            {review.data.applicability ? <PolicyApplicabilitySummary value={review.data.applicability} /> : null}
             <div className="space-y-2">
               <div className="flex items-start gap-2 border-b border-border pb-2">
                 <ScrollText

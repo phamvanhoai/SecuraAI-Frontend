@@ -100,7 +100,7 @@ describe("listPublishedPoliciesForNewVersion", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(listPublishedPoliciesForNewVersion()).resolves.toEqual([
-      policy,
+      { ...policy, applicability: null },
     ]);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/compliance/policies/published/mine",

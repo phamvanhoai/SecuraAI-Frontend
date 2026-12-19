@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { publishedApplicabilitySchema } from "./policy-applicability-schema";
 const dt = z.string().datetime().nullable();
 const previousAcknowledgementSchema = z.object({
   versionId: z.uuid(), versionNumber: z.string(), acknowledgedAt: z.string().datetime(),
@@ -27,6 +28,7 @@ export const employeePolicyListSchema = z.object({
   }),
 });
 export const employeePolicyDetailSchema = z.object({
+  applicability: publishedApplicabilitySchema,
   policyId: z.uuid(),
   policyCode: z.string(),
   title: z.string(),

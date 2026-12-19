@@ -1,4 +1,5 @@
 "use client";
+import { PolicyApplicabilitySummary } from "./policy-applicability-summary";
 
 import {
   AlertTriangle,
@@ -1026,6 +1027,8 @@ function PolicyDraftDetailDialog({
           </div>
 
           {/* Content section */}
+          {/* Show scope only after it has been defined for this draft. */}
+          {draft.applicability ? <PolicyApplicabilitySummary value={draft.applicability} /> : null}
           <div className="space-y-2">
             <div className="flex items-start gap-2 border-b border-border pb-2">
               <FileText

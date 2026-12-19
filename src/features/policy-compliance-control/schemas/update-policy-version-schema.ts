@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { publishedApplicabilitySchema } from "./policy-applicability-schema";
 
 const optionalTrimmedText = (maximum: number, message: string) =>
   z
@@ -71,6 +72,7 @@ export const newPolicyVersionSchema = z
 
 export const publishedPolicyForNewVersionSchema = z
   .object({
+    applicability: publishedApplicabilitySchema,
     id: z.uuid(),
     policyCode: z.string(),
     title: z.string(),
