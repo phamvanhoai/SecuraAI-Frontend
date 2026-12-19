@@ -45,9 +45,10 @@ export const addControlEvidenceSchema = z
   .strict()
   .refine(
     (value) =>
-      !value.validUntil ||
-      new Date(value.validUntil) > new Date(value.collectedAt),
-    { path: ["validUntil"], message: "Validity must end after collection" },
+      value.validUntil !== null &&
+      new Date(value.validUntil) > new Date(value.collectedAt) &&
+      new Date(value.validUntil).getTime() <= new Date(value.collectedAt).getTime() + 90 * 86_400_000,
+    { path: ["validUntil"], message: "Validity is required and must end after collection, within 90 days of collection" },
   );
 export const linkControlEvidenceSchema = z
   .object({ evidenceId: z.uuid(), reason: z.string().trim().min(10).max(2000) })
@@ -67,9 +68,10 @@ export const uploadControlEvidenceSchema = z
   .strict()
   .refine(
     (value) =>
-      !value.validUntil ||
-      new Date(value.validUntil) > new Date(value.collectedAt),
-    { path: ["validUntil"], message: "Validity must end after collection" },
+      value.validUntil !== null &&
+      new Date(value.validUntil) > new Date(value.collectedAt) &&
+      new Date(value.validUntil).getTime() <= new Date(value.collectedAt).getTime() + 90 * 86_400_000,
+    { path: ["validUntil"], message: "Validity is required and must end after collection, within 90 days of collection" },
   );
 export const listControlEvidenceQuerySchema = z
   .object({
