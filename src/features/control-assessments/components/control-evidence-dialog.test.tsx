@@ -98,6 +98,10 @@ beforeEach(() => {
     created: true,
   });
 });
+const recentInput = new Date(Date.now() - 86_400_000 + 7 * 3_600_000).toISOString().slice(0, 16);
+const expiryInput = new Date(Date.now() + 86_400_000 + 7 * 3_600_000).toISOString().slice(0, 16);
+const recentIso = new Date(`${recentInput}:00+07:00`).toISOString();
+const expiryIso = new Date(`${expiryInput}:00+07:00`).toISOString();
 async function completeAdd() {
   await userEvent.click(screen.getByRole("button", { name: "Add evidence" }));
   await userEvent.type(screen.getByLabelText("Evidence name *"), item.name);
@@ -111,8 +115,9 @@ async function completeAdd() {
     item.documentUrl,
   );
   fireEvent.change(screen.getByLabelText("Collected at (UTC+7) *"), {
-    target: { value: "2020-01-01T10:20" },
+    target: { value: recentInput },
   });
+  fireEvent.change(screen.getByLabelText("Valid until (UTC+7) *"), { target: { value: expiryInput } });
 }
 describe("Control Evidence dialog", () => {
   it.each([
@@ -129,7 +134,8 @@ describe("Control Evidence dialog", () => {
       ["Source *", item.source],
       ["Results, scope and supporting context *", item.description],
       ["Supporting document URL (HTTPS) *", item.documentUrl],
-      ["Collected at (UTC+7) *", "2020-01-01T10:20"],
+      ["Collected at (UTC+7) *", recentInput],
+      ["Valid until (UTC+7) *", expiryInput],
     ] as const) fireEvent.change(screen.getByLabelText(fieldLabel), { target: { value } });
     const field = screen.getByLabelText(label);
     await user.clear(field);
@@ -188,8 +194,8 @@ describe("Control Evidence dialog", () => {
         source: item.source,
         description: item.description,
         documentUrl: item.documentUrl,
-        collectedAt: "2020-01-01T03:20:00.000Z",
-        validUntil: null,
+        collectedAt: recentIso,
+        validUntil: expiryIso,
       },
     });
     await waitFor(() =>
@@ -211,8 +217,9 @@ describe("Control Evidence dialog", () => {
       item.description,
     );
     fireEvent.change(screen.getByLabelText("Collected at (UTC+7) *"), {
-      target: { value: "2020-01-01T10:20" },
+      target: { value: recentInput },
     });
+    fireEvent.change(screen.getByLabelText("Valid until (UTC+7) *"), { target: { value: expiryInput } });
     const file = new File(["%PDF-1.7 demo file"], "mfa-report.pdf", {
       type: "application/pdf",
     });
@@ -227,8 +234,8 @@ describe("Control Evidence dialog", () => {
         name: item.name,
         source: item.source,
         description: item.description,
-        collectedAt: "2020-01-01T03:20:00.000Z",
-        validUntil: null,
+        collectedAt: recentIso,
+        validUntil: expiryIso,
       },
       file,
     });
@@ -264,6 +271,7 @@ describe("Control Evidence dialog", () => {
     fireEvent.change(screen.getByLabelText("Collected at (UTC+7) *"), {
       target: { value: "2099-01-01T10:20" },
     });
+    fireEvent.change(screen.getByLabelText("Valid until (UTC+7) *"), { target: { value: "2099-01-02T10:20" } });
     await userEvent.click(
       screen.getByRole("button", { name: "Add and link evidence" }),
     );

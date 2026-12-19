@@ -680,6 +680,7 @@ export function ControlEvidenceDialog({
                     {...attributes("collectedAt")}
                     className="mt-1.5"
                     type="datetime-local"
+                    max={bangkokInputNow()}
                     value={collectedAt}
                     onChange={(event) => {
                       setCollectedAt(event.target.value);
@@ -690,12 +691,17 @@ export function ControlEvidenceDialog({
                 </div>
                 <div>
                   <Label htmlFor="evidence-validUntil">
-                    Valid until (UTC+7, optional)
+                    Valid until (UTC+7) *
                   </Label>
                   <Input
                     {...attributes("validUntil")}
                     className="mt-1.5"
                     type="datetime-local"
+                    aria-required="true"
+                    min={bangkokInputNow()}
+                    max={collectedAt && Number.isFinite(new Date(`${collectedAt}:00+07:00`).getTime())
+                      ? new Date(new Date(`${collectedAt}:00+07:00`).getTime() + 90 * 86_400_000 + 7 * 3_600_000).toISOString().slice(0, 16)
+                      : undefined}
                     value={validUntil}
                     onChange={(event) => {
                       setValidUntil(event.target.value);
@@ -703,6 +709,7 @@ export function ControlEvidenceDialog({
                     }}
                   />
                   {errorText("validUntil")}
+                  <p className="text-muted text-xs">Required. After now and no later than 90 days after collection.</p>
                 </div>
               </div>
               <p className="text-muted text-sm">

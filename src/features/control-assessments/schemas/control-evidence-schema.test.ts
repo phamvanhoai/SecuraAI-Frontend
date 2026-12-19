@@ -14,7 +14,7 @@ const body = {
   description: "Ten administrative accounts were tested",
   documentUrl: "https://docs.example.test/mfa",
   collectedAt: "2020-01-01T00:00:00Z",
-  validUntil: null,
+  validUntil: "2020-03-31T00:00:00Z",
 };
 describe("Control Evidence reference contract", () => {
   it("accepts metadata/reference without inventing an uploaded file or review", () =>
@@ -112,4 +112,10 @@ describe("Control Evidence reference contract", () => {
       false,
     );
   });
+});
+
+it.each([null, "", "2020-03-31T00:00:01Z"])("rejects missing or over-90-day validity: %s", (validUntil) => {
+ expect(addControlEvidenceSchema.safeParse({ ...body, validUntil }).success).toBe(false);
+ const upload = { requestId: body.requestId, name: body.name, source: body.source, description: body.description, collectedAt: body.collectedAt };
+ expect(uploadControlEvidenceSchema.safeParse({ ...upload, validUntil }).success).toBe(false);
 });

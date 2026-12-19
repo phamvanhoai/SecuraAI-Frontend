@@ -40,7 +40,7 @@ it("shows honest fallback for a historical null reason", () => {
   render(<PolicyRevisionNotice request={{ ...request, reason: null }} />);
   expect(screen.getByText(/No reason was recorded/)).toBeVisible();
 });
-it("preserves revision feedback through the external draft contract and renders it in Edit draft", () => {
+it.each([true, false])("preserves feedback and shows applicability only when defined in Edit draft (%s)", (defined) => {
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
   };
@@ -55,6 +55,7 @@ it("preserves revision feedback through the external draft contract and renders 
     ownerUserId: id,
     policyStatus: "DRAFT",
     revisionRequest: request,
+    applicability: defined ? { departments: [], roleCodes: ['EMPLOYEE'], userGroups: [], organizationalScope: 'Draft office scope', rationale: 'Protect remote staff.', referenceBasis: 'ISO 27001' } : null,
     version: {
       id,
       versionNumber: "1.0",
@@ -73,4 +74,10 @@ it("preserves revision feedback through the external draft contract and renders 
     screen.getByText(/Clarify the reporting responsibilities/),
   ).toBeVisible();
   expect(screen.getByLabelText("Policy content")).toHaveValue("Policy content");
+  if (defined) {
+    expect(screen.getByText('Draft office scope')).toBeVisible();
+    expect(screen.getByText('ISO 27001')).toBeVisible();
+  } else {
+    expect(screen.queryByRole('region', { name: 'Policy applicability' })).not.toBeInTheDocument();
+  }
 });

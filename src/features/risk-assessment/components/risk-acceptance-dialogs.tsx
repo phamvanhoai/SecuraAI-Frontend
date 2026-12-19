@@ -72,6 +72,8 @@ export function SubmitRiskAcceptanceDialog({
       );
     if (acceptanceExpired(validUntil))
       return setError("Acceptance validity must be today or later in Vietnam time (UTC+7).");
+    if (risk.reviewDate && validUntil > risk.reviewDate.slice(0, 10))
+      return setError("Acceptance validity must not exceed the Risk review date.");
     const parsed = submitRiskAcceptanceSchema.safeParse({
       residualLikelihood: likelihood,
       residualImpact: impact,
@@ -237,6 +239,7 @@ export function SubmitRiskAcceptanceDialog({
               className="mt-1"
               type="date"
               min={riskToday()}
+              max={risk.reviewDate?.slice(0, 10) ?? undefined}
               value={validUntil}
               onChange={(e) => setValidUntil(e.target.value)}
             />

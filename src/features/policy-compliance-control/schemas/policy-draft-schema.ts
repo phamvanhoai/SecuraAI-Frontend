@@ -1,15 +1,15 @@
 import { z } from "zod";
+import { publishedApplicabilitySchema } from "./policy-applicability-schema";
 
+// New policies use ISP-001 to ISP-999. Existing policy codes stay unchanged.
 const policyCodeSchema = z
   .string()
   .trim()
-  .min(2, "Policy code must contain at least 2 characters.")
-  .max(50, "Policy code must not exceed 50 characters.")
+  .toUpperCase()
   .regex(
-    /^[A-Za-z0-9][A-Za-z0-9._-]*$/,
-    "Policy code may only contain letters, numbers, periods, underscores, and hyphens.",
-  )
-  .transform((value) => value.toUpperCase());
+    /^ISP-(?!000$)[0-9]{3}$/,
+    "Enter ISP- followed by exactly 3 digits, from ISP-001 to ISP-999.",
+  );
 
 export const createPolicyDraftSchema = z.object({
   policyCode: policyCodeSchema,
@@ -60,6 +60,7 @@ export const policyDraftQuerySchema = z.object({
 });
 
 export const ownedPolicyDraftSchema = z.object({
+  applicability: publishedApplicabilitySchema,
   revisionRequest: z
     .object({
       id: z.uuid(),

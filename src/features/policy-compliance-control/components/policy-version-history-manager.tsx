@@ -1,4 +1,5 @@
 "use client";
+import { PolicyApplicabilitySummary } from "./policy-applicability-summary";
 import {
   BookOpenCheck,
   Eye,
@@ -458,6 +459,7 @@ export function PolicyVersionHistoryManager({
               </div>
             )}
 
+            <PolicyApplicabilitySummary value={detail.data.applicability} />
             {/* Policy content */}
             <div className="space-y-3">
               <div className="flex items-start gap-2 border-b border-border pb-2">

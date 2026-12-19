@@ -11,6 +11,7 @@ vi.mock("../hooks/use-update-policy-version", () => ({
     data: [{
       id: "00000000-0000-4000-8000-000000000010",
       policyCode: "ISP-001",
+      applicability: { departments: [], roleCodes: ['EMPLOYEE'], userGroups: [], organizationalScope: 'Company offices', rationale: 'Protect company information.', referenceBasis: 'ISO 27001 A.5.15' },
       title: "Information Security Policy",
       description: "Official requirements",
       currentVersion: "1.0",
@@ -40,5 +41,7 @@ describe("PublishedPolicyManager", () => {
     await user.click(screen.getByRole("button", { name: "View policy" }));
     expect(screen.getByText("Employees must protect company information.")).toBeInTheDocument();
     expect(screen.getByText("Initial publication")).toBeInTheDocument();
+    expect(screen.getByText('Company offices')).toBeInTheDocument();
+    expect(screen.getByText('ISO 27001 A.5.15')).toBeInTheDocument();
   });
 });

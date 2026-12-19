@@ -1,4 +1,5 @@
 "use client";
+import { PolicyApplicabilitySummary } from "./policy-applicability-summary";
 import { BookOpenCheck, Eye, History, Search } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -326,6 +327,7 @@ export function EmployeePolicyAcknowledgementManager({
               </Alert>
             ) : null}
             <p className="text-muted text-sm">Published: {detail.data.version.publishedAt ? formatAcknowledgementDate(detail.data.version.publishedAt) : "Not recorded"}</p>
+            <PolicyApplicabilitySummary value={detail.data.applicability} />
             <section aria-label="Change summary" className="space-y-1 text-sm">
               <h4 className="font-semibold">Change summary</h4>
               <p className="whitespace-pre-wrap">{detail.data.version.changeSummary || "No change summary recorded."}</p>

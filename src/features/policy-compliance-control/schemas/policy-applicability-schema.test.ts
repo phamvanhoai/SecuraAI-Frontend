@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   definePolicyApplicabilitySchema,
   policyApplicabilitySchema,
+  policyUserGroupsSchema,
 } from "./policy-applicability-schema";
 
 describe("policy applicability schemas", () => {
+  it('rejects duplicate names after trimming and ignoring case without merging input', () => {
+    expect(policyUserGroupsSchema.safeParse(['IT', ' it ']).success).toBe(false);
+    expect(policyUserGroupsSchema.parse([' IT ', 'HR'])).toEqual(['IT', 'HR']);
+  });
   it("accepts a department and documented basis", () => {
     expect(
       definePolicyApplicabilitySchema.safeParse({
