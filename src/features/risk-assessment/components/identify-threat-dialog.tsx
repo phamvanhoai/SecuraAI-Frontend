@@ -39,6 +39,7 @@ export function IdentifyThreatDialog({
   const [message, setMessage] = useState<string>();
   const [tab, setTab] = useState<"identify" | "history">("identify");
   const risk = useRiskRecord(riskId);
+  const history = risk.data?.contextHistory.filter((entry) => entry.type === "threat") ?? [];
   const mutation = useIdentifyThreat(riskId);
   const toast = useToast();
 
@@ -195,7 +196,7 @@ export function IdentifyThreatDialog({
               className="size-4 shrink-0"
               strokeWidth={2}
             />
-            History ({risk.data?.contextHistory.length ?? 0})
+            History ({history.length})
           </button>
         </div>
 
@@ -215,18 +216,21 @@ export function IdentifyThreatDialog({
               />
               <div>
                 <h3 className="text-sm font-semibold text-foreground">
-                  Context history
+                  Threat history
                 </h3>
                 <p className="text-xs text-muted">
-                  Read-only Threat and Vulnerability history for this Risk.
+                  Read-only Threat history for this Risk.
                 </p>
               </div>
             </div>
             {risk.data ? (
-              <RiskContextHistoryList
-                entries={risk.data.contextHistory}
-                risk={risk.data}
-              />
+              history.length ? (
+                <RiskContextHistoryList entries={history} risk={risk.data} />
+              ) : (
+                <p className="border-border rounded-lg border border-dashed p-6 text-center text-sm">
+                  No threat history recorded.
+                </p>
+              )
             ) : null}
             <div className="flex justify-end border-t border-border pt-4">
               <Button type="button" variant="secondary" onClick={close}>

@@ -249,3 +249,18 @@ it("requires a rationale and offers Cancel when opening review", () => {
   expect(mutations.review).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
 });
+
+it("limits the acceptance calendar to the Risk review date", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-11-28T17:00:00Z"));
+  try {
+    render(<SubmitRiskAcceptanceDialog risk={{ ...risk, reviewDate: "2026-12-15T00:00:00Z" }} onClose={vi.fn()} />);
+    const field = screen.getByLabelText("Acceptance valid until (UTC+7)");
+    expect(field).toHaveAttribute("max", "2026-12-15");
+    fireEvent.change(field, { target: { value: "2026-12-15" } });
+    expect(field).toBeValid();
+    fireEvent.change(field, { target: { value: "2028-01-01" } });
+    expect(field).toBeInvalid();
+    expect(mutations.submit).not.toHaveBeenCalled();
+  } finally { vi.useRealTimers(); }
+});

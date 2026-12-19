@@ -6,7 +6,7 @@ const state = vi.hoisted(() => ({ risk: vi.fn(), save: vi.fn() }));
 vi.mock("../hooks/use-risk-register", () => ({ useRiskRecord: state.risk }));
 vi.mock("../hooks/use-identify-threat", () => ({ useIdentifyThreat: () => ({ mutateAsync: state.save, isPending: false }) }));
 vi.mock("@/components/feedback/toast", () => ({ useToast: () => ({ success: vi.fn() }) }));
-vi.mock("./risk-context-history-list", () => ({ RiskContextHistoryList: () => <p>Saved history remains readable</p> }));
+vi.mock("./risk-context-history-list", () => ({ RiskContextHistoryList: ({ entries }: { entries: { type: string }[] }) => <p>History types: {entries.map((entry) => entry.type).join(", ")}</p> }));
 beforeAll(() => { Object.defineProperty(HTMLDialogElement.prototype, "showModal", { configurable: true, value(this: HTMLDialogElement) { this.setAttribute("open", ""); } }); });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 it.each(["Accepted Risk requires review", "Pending acceptance locks context", "Closed Risk is read-only"])("locks creation but preserves History: %s", (blockedReason) => {
@@ -18,7 +18,7 @@ it.each(["Accepted Risk requires review", "Pending acceptance locks context", "C
   expect(screen.getByRole("button", { name: "Identify threat" })).toBeDisabled();
   expect(screen.getByText(blockedReason)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("tab", { name: /History/ }));
-  expect(screen.getByText("Saved history remains readable")).toBeInTheDocument();
+  expect(screen.getByText("No threat history recorded.")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Close" })).toBeEnabled();
   expect(state.save).not.toHaveBeenCalled();
 });
@@ -47,4 +47,13 @@ it.each([
   await user.clear(field);
   await user.paste("A".repeat(maximum));
   await waitFor(() => expect(screen.queryByText(message)).not.toBeInTheDocument());
+});
+
+it("passes only Threat history to the list and counts it", () => {
+  state.risk.mockReturnValue({ data: { acceptances: [], vulnerabilities: [], contextHistory: [
+    { id: "t", type: "threat" }, { id: "v", type: "vulnerability" },
+  ], vulnerabilityWorkflow: { canIdentify: true, blockedReason: null } } });
+  render(<IdentifyThreatDialog riskId="risk" riskLabel="Demo" onClose={vi.fn()} />);
+  fireEvent.click(screen.getByRole("tab", { name: "History (1)" }));
+  expect(screen.getByText("History types: threat")).toBeVisible();
 });
