@@ -529,7 +529,7 @@ function ExplanationData({
                 {formatLabel(key)}
               </dt>
               <dd className="mt-1 text-sm font-semibold [overflow-wrap:anywhere] tabular-nums">
-                {formatMetric(entry)}
+                {formatMetadataMetric(key, entry)}
               </dd>
             </div>
           ))}
@@ -1175,6 +1175,17 @@ function formatMetric(value: unknown): string {
   }
   if (typeof value === "string") return formatLabel(value);
   return JSON.stringify(value);
+}
+
+function formatMetadataMetric(key: string, value: unknown): string {
+  const isTimestampField =
+    /(?:At|Time|Timestamp)$/.test(key) || /(?:_at|_time|_timestamp)$/i.test(key);
+  if (isTimestampField && typeof value === "string") {
+    const date = new Date(value);
+    if (Number.isFinite(date.getTime())) return formatPreciseDate(value);
+  }
+
+  return formatMetric(value);
 }
 
 function Detail({
