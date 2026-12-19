@@ -41,6 +41,7 @@ vi.mock("../hooks/use-policy-acknowledgements", () => ({
       title: "Information Security Policy",
       description: null,
       version: {
+        // Reading retains its own version scope independently of acknowledgement state.
         id: "00000000-0000-4000-8000-000000000011",
         versionNumber: mocks.previous ? "2.0" : "1.0",
         content: "Employees must protect company information.",
@@ -50,6 +51,7 @@ vi.mock("../hooks/use-policy-acknowledgements", () => ({
       },
       acknowledgedAt: mocks.acknowledgedAt,
       previousAcknowledgement: mocks.previous ? previous : null,
+      applicability: { departments: [], roleCodes: ['EMPLOYEE'], userGroups: [], organizationalScope: 'All company offices', rationale: 'Protect remote access.', referenceBasis: 'ISO 27001 A.5.15' },
     },
     isPending: false,
     isError: false,
@@ -78,6 +80,8 @@ describe("EmployeePolicyAcknowledgementManager", () => {
     await user.click(screen.getByRole("button", { name: "Read policy" }));
     expect(screen.getByText(/The current published version is v2.0/)).toBeInTheDocument();
     expect(screen.getByText("Added MFA requirements")).toBeInTheDocument();
+    expect(screen.getByText('All company offices')).toBeInTheDocument();
+    expect(screen.getByText('ISO 27001 A.5.15')).toBeInTheDocument();
     expect(screen.getByRole("checkbox")).not.toBeChecked();
     expect(screen.getByRole("button", { name: "Confirm reading" })).toBeDisabled();
   });

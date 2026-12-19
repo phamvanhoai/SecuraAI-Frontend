@@ -22,6 +22,7 @@ import { useSessionUser } from "@/features/authentication-account";
 import { usePublishedPoliciesForNewVersion } from "../hooks/use-update-policy-version";
 import type { PublishedPolicyForNewVersion } from "../schemas/update-policy-version-schema";
 import { PolicyViewTabs } from "./policy-view-tabs";
+import { PolicyApplicabilitySummary } from "./policy-applicability-summary";
 
 function formatDate(value: string | null | undefined): string {
   return value
@@ -222,6 +223,7 @@ export function PublishedPolicyManager({
               )}
             </div>
 
+            <PolicyApplicabilitySummary value={selected.applicability} />
             {/* Policy content section */}
             <div className="space-y-2">
               <div className="flex items-start gap-2 border-b border-border pb-2">

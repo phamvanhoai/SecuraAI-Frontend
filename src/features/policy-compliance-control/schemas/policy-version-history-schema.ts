@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { publishedApplicabilitySchema } from "./policy-applicability-schema";
 
 const actorSchema = z.object({ id: z.uuid(), name: z.string() }).nullable();
 const nullableDate = z.string().datetime().nullable();
@@ -31,6 +32,7 @@ export const policyVersionHistoryListSchema = z.object({
 });
 
 export const policyVersionHistoryDetailSchema = z.object({
+  applicability: publishedApplicabilitySchema,
   policyId: z.uuid(),
   policyCode: z.string(),
   title: z.string(),

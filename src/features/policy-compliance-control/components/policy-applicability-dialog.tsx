@@ -14,7 +14,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/feedback/toast";
@@ -22,6 +21,8 @@ import { cn } from "@/lib/utils";
 import type { OwnedPolicyDraft } from "../schemas/policy-draft-schema";
 import {
   definePolicyApplicabilitySchema,
+  parsePolicyUserGroups,
+  policyUserGroupsSchema,
   type DefinePolicyApplicability,
 } from "../schemas/policy-applicability-schema";
 import {
@@ -62,6 +63,10 @@ export function PolicyApplicabilityDialog({
     referenceBasis: "",
   });
   const [groups, setGroups] = useState("");
+  // Show errors without cutting or removing the user's input.
+  const groupNames = parsePolicyUserGroups(groups);
+  const groupValidation = policyUserGroupsSchema.safeParse(groupNames);
+  const groupError = groupValidation.success ? "" : groupValidation.error.issues[0]?.message;
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -108,10 +113,7 @@ export function PolicyApplicabilityDialog({
     setError("");
     const candidate = {
       ...form,
-      userGroups: groups
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean),
+      userGroups: parsePolicyUserGroups(groups),
       organizationalScope: form.organizationalScope?.trim() || null,
     };
     const parsed = definePolicyApplicabilitySchema.safeParse(candidate);
@@ -361,16 +363,19 @@ export function PolicyApplicabilityDialog({
                 <label className="block text-xs font-medium text-muted uppercase tracking-wide" htmlFor="policy-app-groups">
                   Group names
                 </label>
-                <Input
+                <Textarea
                   id="policy-app-groups"
                   value={groups}
-                  maxLength={2000}
+                  rows={3}
+                  readOnly={!query.data.editable}
+                  aria-invalid={Boolean(groupError)}
+                  aria-describedby="policy-app-groups-validation"
                   onChange={(event) => setGroups(event.target.value)}
                   placeholder="e.g. New hires, Remote workforce"
                 />
-                <p className="text-muted text-xs">
-                  Separate group names with commas.
-                </p>
+                <div id="policy-app-groups-validation" aria-live="polite">
+                  {groupError ? <p role="alert" className="text-danger text-xs">{groupError}</p> : null}
+                </div>
               </div>
             </div>
 
@@ -488,7 +493,7 @@ export function PolicyApplicabilityDialog({
             </Button>
             <Button
               type="submit"
-              disabled={mutation.isPending || !query.data.editable}
+              disabled={mutation.isPending || !query.data.editable || Boolean(groupError)}
             >
               {mutation.isPending ? (
                 <>

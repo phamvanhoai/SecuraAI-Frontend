@@ -6,17 +6,25 @@ import {
 } from "./policy-draft-schema";
 
 describe("policy draft schemas", () => {
+  it.each(['', 'ABC-001', 'ISP-password', 'ISP-', 'ISP-000', 'ISP-01', 'ISP-0001', 'ISP-1.0', 'ISP- 001', 'ISP-１２３', 'ISP-001-extra'])(
+    'rejects invalid new policy code %s', (policyCode) => {
+      expect(createPolicyDraftSchema.safeParse({policyCode, title: 'Security policy', versionNumber: '1.0', content: 'Content'}).success).toBe(false);
+    },
+  );
+  it.each(['ISP-001', 'ISP-999', ' isp-025 '])('accepts permitted new policy code %s', (policyCode) => {
+    expect(createPolicyDraftSchema.parse({policyCode, title: 'Security policy', versionNumber: '1.0', content: 'Content'}).policyCode).toBe(policyCode.trim().toUpperCase());
+  });
   it("normalizes a valid draft like the backend DTO", () => {
     expect(
       createPolicyDraftSchema.parse({
-        policyCode: " pol-sec-001 ",
+        policyCode: " isp-001 ",
         title: " Chính sách an toàn thông tin ",
         description: " Phạm vi áp dụng ",
         versionNumber: " 1.0 ",
         content: " Nội dung chính sách ",
       }),
     ).toEqual({
-      policyCode: "POL-SEC-001",
+      policyCode: "ISP-001",
       title: "Chính sách an toàn thông tin",
       description: "Phạm vi áp dụng",
       versionNumber: "1.0",

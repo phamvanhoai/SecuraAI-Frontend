@@ -1,4 +1,5 @@
 "use client";
+import { PolicyApplicabilitySummary } from "./policy-applicability-summary";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -165,7 +166,8 @@ function CreateDraftDialog({
                   <Input
                     id="policyCode"
                     className="pl-8 font-mono uppercase"
-                    maxLength={50}
+                    // Keep invalid codes visible so the user can correct them.
+                    autoCapitalize="characters"
                     placeholder="e.g. ISP-001"
                     aria-invalid={Boolean(errors.policyCode)}
                     aria-describedby={
@@ -180,8 +182,8 @@ function CreateDraftDialog({
                   </p>
                 ) : (
                   <p id="policyCode-hint" className="text-muted text-xs">
-                    Letters, numbers, periods, underscores and hyphens only.
-                    Automatically uppercased.
+                    Enter ISP- followed by exactly 3 digits (ISP-001 to ISP-999).
+                    Lowercase letters are converted to uppercase.
                   </p>
                 )}
               </div>
@@ -443,6 +445,8 @@ function EditDraftDialog({
 
         {/* Revision notice */}
         <PolicyRevisionNotice request={draft.revisionRequest} />
+        {/* Show saved scope here. Change it through Define Policy Applicability. */}
+        {draft.applicability ? <PolicyApplicabilitySummary value={draft.applicability} /> : null}
 
         {/* Info hint */}
         <div className="border-border bg-neutral-soft/30 flex gap-2.5 rounded-xl border p-3.5">
