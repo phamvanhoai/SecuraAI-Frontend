@@ -218,7 +218,10 @@ describe("AiAlertDetailDialog", () => {
           rank: 5,
         },
       ],
-      baselineData: { threshold: 0.7 },
+      baselineData: {
+        threshold: 0.7,
+        detectedAt: "2026-12-19T05:07:26.103Z",
+      },
       createdAt: "2026-09-11T03:00:01.000Z",
     };
     render(<AiAlertDetailDialog alert={alert} onClose={vi.fn()} />);
@@ -233,6 +236,7 @@ describe("AiAlertDetailDialog", () => {
     expect(
       screen.getByText("Recorded detection metadata").closest("details"),
     ).not.toHaveAttribute("open");
+    expect(screen.getByText("19/12/2026, 12:07:26.103")).toBeInTheDocument();
     expect(
       screen.getByText("Stored explanation").closest("details"),
     ).not.toHaveAttribute("open");
