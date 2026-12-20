@@ -44,7 +44,7 @@ it("requires a cancellation reason and submits the stored plan instead of unsave
 });
 it("preloads, edits and saves cost justification without inventing actions", async () => {
   render(<UpdateRiskTreatmentPlanDialog plan={plan} onClose={vi.fn()} />);
-  expect(screen.getByLabelText("Cost to fix *")).toHaveValue("100000000");
+  expect(screen.getByLabelText("Cost to fix *")).toHaveValue("100.000.000");
   expect(screen.queryByRole("button", { name: "Add action" })).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Expected loss *"), { target: { value: "6000000" } });
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
