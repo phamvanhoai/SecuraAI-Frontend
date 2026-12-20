@@ -66,7 +66,7 @@ describe('create Risk Treatment Plan', () => {
     expect(screen.getByRole('button', { name: 'Add action' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Cost to fix *')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: /^Accept/ }));
-    expect(screen.getByLabelText('Cost to fix *')).toHaveValue('100000000');
+    expect(screen.getByLabelText('Cost to fix *')).toHaveValue('100.000.000');
   });
   it('resets entered values after closing before opening a different Risk', () => {
     const props = { riskId: 'risk-1', riskLabel: 'Risk one', onClose: vi.fn() };
