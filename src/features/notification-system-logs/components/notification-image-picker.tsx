@@ -54,8 +54,8 @@ export function NotificationImagePicker({
           {busy ? "Preparing images?" : "Add images"}
         </Button>
         <span className="text-muted text-xs">
-          PNG, JPEG or WebP ? up to 3 images ? 5 MB each. Images are optimized
-          for sending.
+          PNG, JPEG or WebP • up to 3 images • 5 MB each. Images are optimized
+          up to 1600 px for sending.
         </span>
         <input
           ref={input}
